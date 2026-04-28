@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>SPHERES — Meditate</title>
+<link rel="icon" href="data:,">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:ital,opsz,wght@0,9..144,100;0,9..144,200;0,9..144,300;1,9..144,200&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C8A96E;--gold2:#E8C988;--gold3:#F5DFA0;
+  --cyan:#4ECDC4;--violet:#9B91E0;--ember:#E8724A;--green:#7BDCB5;
+  --bg:#020209;--bg2:#070712;--txt:#EDE9E0;--txt2:#B8B4AF;--txt3:#4A4757;
+  --b1:rgba(255,255,255,.048);--b2:rgba(255,255,255,.09);
+  --gold-ring:rgba(200,169,110,.22);--gold-dim:rgba(200,169,110,.06);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt2);font-family:'DM Mono',monospace;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;top:0;left:0}
+#gl{z-index:1}
+#hud{z-index:2;pointer-events:none}
+
+/* ─── GATE ─────────────────────────────────────────── */
+#gate{position:fixed;inset:0;z-index:200;background:
+  radial-gradient(ellipse 680px 520px at 50% 8%,rgba(200,169,110,.08),transparent 62%),
+  radial-gradient(ellipse 520px 380px at 16% 86%,rgba(78,205,196,.045),transparent 58%),
+  radial-gradient(ellipse 560px 410px at 86% 78%,rgba(155,145,224,.035),transparent 62%),
+  var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 3s;overflow:hidden}
+#gate::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .38s steps(7) infinite}
+#gate::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:
+  linear-gradient(180deg,rgba(255,255,255,.025),transparent 20%,transparent 80%,rgba(0,0,0,.24)),
+  repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.024) 2px,rgba(0,0,0,.024) 4px)}
+#gate>*{position:relative;z-index:2}
+#gate.gone{opacity:0;pointer-events:none}
+#gate h1{font-family:'Cinzel',serif;font-weight:300;font-size:clamp(36px,8vw,86px);color:var(--gold);letter-spacing:.34em;text-shadow:0 0 80px rgba(200,169,110,.18),0 0 180px rgba(200,169,110,.055);margin-bottom:8px;opacity:0;animation:fi 2s ease forwards}
+#gate .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(9px,1.15vw,13px);letter-spacing:.52em;color:var(--txt2);text-transform:uppercase;opacity:0;animation:fi 2s .4s ease forwards;margin-bottom:42px}
+@keyframes fi{to{opacity:1}}
+@keyframes grain{0%{background-position:0 0}20%{background-position:-5px 4px}40%{background-position:5px -3px}60%{background-position:-4px -5px}80%{background-position:4px 5px}100%{background-position:0 0}}
+
+/* ─── SESSION SETUP ───────────────────────────────── */
+#setup{max-width:620px;width:min(90vw,620px);opacity:0;animation:fi 1.5s 1s ease forwards;
+  padding:24px 26px 22px;border:.5px solid var(--b1);border-radius:18px;
+  background:linear-gradient(180deg,rgba(10,10,22,.58),rgba(4,4,12,.66));
+  backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35);
+  box-shadow:0 24px 90px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035);position:relative}
+#setup::before{content:'';position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,.24),rgba(78,205,196,.14),transparent)}
+.setup-section{margin-bottom:21px}
+.setup-label{font-size:clamp(6px,.72vw,8px);letter-spacing:.32em;color:var(--txt3);text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:10px}
+.setup-label::before{content:'';width:13px;height:.5px;background:var(--gold);opacity:.55}
+.pill-row{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:9px 14px;border:.5px solid var(--b1);background:rgba(255,255,255,.014);color:var(--txt3);font-size:clamp(7px,.9vw,9px);letter-spacing:.09em;cursor:pointer;border-radius:10px;transition:all .28s;font-family:'DM Mono',monospace;min-height:34px}
+.pill:hover{border-color:rgba(200,169,110,.24);color:var(--txt2);background:rgba(200,169,110,.035)}
+.pill.on{border-color:var(--gold-ring);color:var(--gold2);background:linear-gradient(180deg,rgba(200,169,110,.105),rgba(200,169,110,.035));box-shadow:inset 0 0 0 .5px rgba(200,169,110,.12),0 0 26px rgba(200,169,110,.045)}
+.pill .pill-sub{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(6px,.62vw,7px);letter-spacing:.08em;color:rgba(184,180,175,.45);margin-top:4px;display:block}
+#startBtn{display:block;margin:28px auto 0;padding:17px 54px;border:1px solid var(--gold-ring);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-weight:400;font-size:clamp(9px,1.25vw,12px);letter-spacing:.27em;cursor:pointer;transition:all .65s;border-radius:0;position:relative;overflow:hidden}
+#startBtn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(200,169,110,.09),transparent);transform:translateX(-100%);transition:transform .7s}
+#startBtn:hover::before{transform:translateX(100%)}
+#startBtn:hover{border-color:rgba(200,169,110,.55);box-shadow:0 0 58px rgba(200,169,110,.11),inset 0 0 28px rgba(200,169,110,.035)}
+.headphone-note{text-align:center;font-family:'Fraunces',serif;font-size:clamp(8px,.82vw,10px);color:rgba(184,180,175,.42);letter-spacing:.08em;margin-top:16px;font-style:italic}
+.headphone-note em{color:var(--violet);font-style:normal;font-family:'DM Mono',monospace;font-size:clamp(6px,.68vw,8px);letter-spacing:.22em;text-transform:uppercase}
+
+/* ─── SESSION UI ──────────────────────────────────── */
+.session-ui{position:fixed;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.5s}
+.session-ui.show{opacity:1}
+#breathPhase{position:fixed;top:clamp(14px,3vh,28px);left:50%;transform:translateX(-50%);z-index:10;
+  font-family:'Cinzel',serif;font-size:clamp(11px,2.2vw,22px);letter-spacing:.35em;
+  color:rgba(255,215,64,.25);transition:color 1.2s,opacity 1.5s;opacity:0;text-transform:uppercase}
+#breathPhase.show{opacity:1}
+#breathPhase.inhale{color:rgba(0,229,255,.4)}
+#breathPhase.hold{color:rgba(179,136,255,.3)}
+#breathPhase.exhale{color:rgba(255,215,64,.3)}
+
+#timer{position:fixed;bottom:clamp(14px,3vh,28px);left:50%;transform:translateX(-50%);z-index:10;
+  font-size:clamp(8px,1.2vw,12px);letter-spacing:.3em;color:#1a1a2a;opacity:0;transition:opacity 1.5s}
+#timer.show{opacity:1}
+
+#endBtn{position:fixed;bottom:clamp(14px,3vh,28px);right:clamp(14px,2vw,28px);z-index:12;
+  padding:6px 14px;border:1px solid rgba(255,255,255,.03);background:rgba(1,2,8,.4);
+  color:#2a2a3a;font-size:clamp(6px,.7vw,7px);letter-spacing:.2em;cursor:pointer;
+  border-radius:5px;transition:all .4s;font-family:'DM Mono',monospace;opacity:0;pointer-events:none}
+#endBtn.show{opacity:1;pointer-events:auto}
+#endBtn:hover{border-color:rgba(255,255,255,.08);color:#555}
+
+/* ─── COMPLETION ──────────────────────────────────── */
+#complete{position:fixed;inset:0;z-index:180;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 3s;pointer-events:none}
+#complete.show{opacity:1;pointer-events:auto}
+#complete h2{font-family:'Cinzel',serif;font-size:clamp(16px,3vw,32px);color:var(--gold);letter-spacing:.2em;margin-bottom:6px;text-shadow:0 0 40px rgba(255,215,64,.06)}
+#complete .stat{font-size:clamp(7px,.9vw,9px);letter-spacing:.2em;color:#2a2a3a;margin-bottom:24px}
+#complete button{padding:12px 36px;border:1px solid rgba(255,215,64,.12);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-size:clamp(8px,1vw,10px);letter-spacing:.2em;cursor:pointer;border-radius:0;transition:all .4s;margin:5px}
+#complete button:hover{border-color:rgba(255,215,64,.3)}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>SPHERES</h1>
+  <div class="sub">Meditate</div>
+  <div id="setup">
+    <div class="setup-section">
+      <div class="setup-label">Duration</div>
+      <div class="pill-row" id="durRow"></div>
+    </div>
+    <div class="setup-section">
+      <div class="setup-label">Breathing Pattern</div>
+      <div class="pill-row" id="breathRow"></div>
+    </div>
+    <div class="setup-section">
+      <div class="setup-label">Binaural Frequency</div>
+      <div class="pill-row" id="binRow"></div>
+    </div>
+    <button id="startBtn" onclick="startSession()">BEGIN</button>
+    <div class="headphone-note"><em>Headphones required</em> for binaural beats</div>
+  </div>
+</div>
+
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="breathPhase"></div>
+<div id="timer"></div>
+<button id="endBtn" onclick="endSession()">END</button>
+
+<div id="complete">
+  <h2>SESSION COMPLETE</h2>
+  <div class="stat" id="compStat"></div>
+  <div>
+    <button onclick="returnToSetup()">AGAIN</button>
+    <button onclick="location.reload()">EXIT</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// SPHERES MEDITATE
+// The sphere IS the breath. Binaural beats entrain. Particles follow.
+// ============================================================================
+const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+
+// ─── CONFIG ──────────────────────────────────────────────────────
+const DURATIONS=[
+  {label:'3 min',sec:180},{label:'5 min',sec:300},{label:'10 min',sec:600},
+  {label:'15 min',sec:900},{label:'20 min',sec:1200}
+];
+const BREATHS=[
+  {label:'Coherence',sub:'5.5s in · 5.5s out',phases:[{name:'inhale',dur:5.5},{name:'exhale',dur:5.5}],desc:'HRV optimization'},
+  {label:'Box',sub:'4·4·4·4',phases:[{name:'inhale',dur:4},{name:'hold',dur:4},{name:'exhale',dur:4},{name:'hold',dur:4}],desc:'Calm focus'},
+  {label:'4-7-8',sub:'Inhale 4 · Hold 7 · Exhale 8',phases:[{name:'inhale',dur:4},{name:'hold',dur:7},{name:'exhale',dur:8}],desc:'Deep relaxation'}
+];
+const BINAURALS=[
+  {label:'Theta',sub:'6 Hz · Meditation',freq:6,base:180},
+  {label:'Alpha',sub:'10 Hz · Calm',freq:10,base:200},
+  {label:'Gamma',sub:'40 Hz · Clarity',freq:40,base:220},
+  {label:'None',sub:'Ambient only',freq:0,base:0}
+];
+
+let cfg={dur:1,breath:0,bin:0}; // defaults: 5min, coherence, theta
+
+// ─── STATE ───────────────────────────────────────────────────────
+let glT=0,sessionActive=false,sessionStart=0,sessionDur=300;
+let breathT=0,breathPhaseIdx=0,breathProgress=0; // 0-1 within current phase
+let sphereScale=1,targetScale=1,glowIntensity=0.5;
+let completeCycles=0;
+let constraints={lambda:0.68,gamma:0.68,theta:0.68,mirror:0.31,variance:0,regime:'Warming'};
+let mirrorSamples=[];
+const MAX_MIRROR_SAMPLES=360;
+
+// ─── THREE.JS ────────────────────────────────────────────────────
+let scene,cam,ren,pts,ptsMat;
+let rtFull,rtBright,rtBlurH,rtBlurV,rtBloomWide,postCam,postScene,postQuad;
+let blurMat,brightMat,composeMat;
+const N_PTS=24000;
+
+function initGL(){
+  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x010208,0.0008);
+  cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,1200);
+  cam.position.set(0,0,380);
+  ren=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,alpha:false});
+  ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+  ren.setClearColor(0x010208);
+
+  buildParticles();buildBloom();
+
+  addEventListener('resize',()=>{
+    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+    ren.setSize(innerWidth,innerHeight);
+    const w=innerWidth*Math.min(devicePixelRatio,2),h=innerHeight*Math.min(devicePixelRatio,2);
+    rtFull.setSize(w,h);rtBright.setSize(w>>2,h>>2);rtBlurH.setSize(w>>2,h>>2);rtBlurV.setSize(w>>3,h>>3);rtBloomWide.setSize(w>>3,h>>3);
+    sizeHUD();
+  });
+}
+
+function buildParticles(){
+  const pos=new Float32Array(N_PTS*3),col=new Float32Array(N_PTS*3),sz=new Float32Array(N_PTS);
+  for(let i=0;i<N_PTS;i++){
+    // Fibonacci sphere distribution
+    const y=1-(i/(N_PTS-1))*2;
+    const r=Math.sqrt(1-y*y);
+    const th=TAU*i/PHI;
+    const R=80+Math.random()*12; // base radius with variance
+    pos[i*3]=Math.cos(th)*r*R;
+    pos[i*3+1]=y*R;
+    pos[i*3+2]=Math.sin(th)*r*R;
+    // Warm gold/amber palette
+    const h=0.08+Math.random()*0.06;
+    const s=0.5+Math.random()*0.3;
+    const l=0.5+Math.random()*0.3;
+    const c=new THREE.Color().setHSL(h,s,l);
+    col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+    sz[i]=1.5+Math.random()*3;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('size',new THREE.BufferAttribute(sz,1));
+
+  ptsMat=new THREE.ShaderMaterial({
+    uniforms:{uScale:{value:1.0},uGlow:{value:0.5},uDPR:{value:Math.min(devicePixelRatio,2)}},
+    vertexShader:`
+      attribute float size;varying vec3 vC;uniform float uScale;uniform float uDPR;
+      void main(){
+        vC=color;
+        vec3 p=position*uScale;
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_PointSize=size*uDPR*(300.0/-mv.z);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`
+      varying vec3 vC;uniform float uGlow;
+      void main(){
+        float d=length(gl_PointCoord-0.5);
+        if(d>0.5)discard;
+        float core=smoothstep(0.5,0.0,d);
+        float glow=exp(-d*d*6.0)*0.5;
+        gl_FragColor=vec4(vC*(core+glow*0.7),(core*0.55+glow*0.35)*uGlow);
+      }`,
+    transparent:true,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false
+  });
+  pts=new THREE.Points(geo,ptsMat);
+  scene.add(pts);
+}
+
+function buildBloom(){
+  const w=innerWidth*Math.min(devicePixelRatio,2),h=innerHeight*Math.min(devicePixelRatio,2);
+  rtFull=new THREE.WebGLRenderTarget(w,h);
+  rtBright=new THREE.WebGLRenderTarget(w>>2,h>>2);
+  rtBlurH=new THREE.WebGLRenderTarget(w>>2,h>>2);
+  rtBlurV=new THREE.WebGLRenderTarget(w>>3,h>>3);
+  rtBloomWide=new THREE.WebGLRenderTarget(w>>3,h>>3);
+  postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  postScene=new THREE.Scene();
+
+  brightMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},threshold:{value:0.2}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D tDiffuse;uniform float threshold;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float br=dot(c.rgb,vec3(0.2126,0.7152,0.0722));gl_FragColor=br>threshold?c:vec4(0.);}'
+  });
+  blurMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},resolution:{value:new THREE.Vector2()},direction:{value:new THREE.Vector2(1,0)}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 resolution;uniform vec2 direction;varying vec2 vUv;
+      void main(){vec2 px=direction/resolution;vec4 c=vec4(0.);float w[5];w[0]=0.227;w[1]=0.194;w[2]=0.122;w[3]=0.054;w[4]=0.016;
+      c+=texture2D(tDiffuse,vUv)*w[0];for(int i=1;i<5;i++){c+=texture2D(tDiffuse,vUv+px*float(i))*w[i];c+=texture2D(tDiffuse,vUv-px*float(i))*w[i];}gl_FragColor=c;}`
+  });
+  composeMat=new THREE.ShaderMaterial({uniforms:{tScene:{value:null},tBloomA:{value:null},tBloomB:{value:null},bloomStr:{value:1.2}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+    fragmentShader:`uniform sampler2D tScene,tBloomA,tBloomB;uniform float bloomStr;varying vec2 vUv;
+      void main(){vec4 s=texture2D(tScene,vUv);vec4 bA=texture2D(tBloomA,vUv);vec4 bB=texture2D(tBloomB,vUv);gl_FragColor=s+(bA*0.6+bB*0.8)*bloomStr;}`
+  });
+  postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),composeMat);
+  postScene.add(postQuad);
+}
+
+function renderBloom(){
+  ren.setRenderTarget(rtFull);ren.clear();ren.render(scene,cam);
+
+  postQuad.material=brightMat;brightMat.uniforms.tDiffuse.value=rtFull.texture;
+  ren.setRenderTarget(rtBright);ren.clear();ren.render(postScene,postCam);
+
+  postQuad.material=blurMat;blurMat.uniforms.tDiffuse.value=rtBright.texture;
+  blurMat.uniforms.direction.value.set(1,0);
+  blurMat.uniforms.resolution.value.set(rtBlurH.width,rtBlurH.height);
+  ren.setRenderTarget(rtBlurH);ren.clear();ren.render(postScene,postCam);
+
+  blurMat.uniforms.tDiffuse.value=rtBlurH.texture;blurMat.uniforms.direction.value.set(0,1);
+  ren.setRenderTarget(rtBlurV);ren.clear();ren.render(postScene,postCam);
+
+  // Wide bloom second pass
+  blurMat.uniforms.tDiffuse.value=rtBlurV.texture;blurMat.uniforms.direction.value.set(1,0);
+  blurMat.uniforms.resolution.value.set(rtBlurV.width,rtBlurV.height);
+  ren.setRenderTarget(rtBloomWide);ren.clear();ren.render(postScene,postCam);
+
+  postQuad.material=composeMat;
+  composeMat.uniforms.tScene.value=rtFull.texture;
+  composeMat.uniforms.tBloomA.value=rtBlurH.texture;
+  composeMat.uniforms.tBloomB.value=rtBloomWide.texture;
+  composeMat.uniforms.bloomStr.value=0.8+glowIntensity*0.6;
+  ren.setRenderTarget(null);ren.clear();ren.render(postScene,postCam);
+}
+
+// ─── AUDIO: BINAURAL + AMBIENT ───────────────────────────────────
+let actx,binL,binR,panL,panR,binGainL,binGainR;
+let ambOscs=[],ambGains=[],masterGain;
+let breathGain; // subtle breath-linked oscillator
+
+function initAudio(){
+  actx=new(window.AudioContext||window.webkitAudioContext)();
+
+  masterGain=actx.createGain();masterGain.gain.value=0;masterGain.connect(actx.destination);
+
+  // ─── BINAURAL BEAT LAYER ───
+  const bin=BINAURALS[cfg.bin];
+  if(bin.freq>0){
+    binL=actx.createOscillator();binR=actx.createOscillator();
+    binL.type='sine';binR.type='sine';
+    binL.frequency.value=bin.base;
+    binR.frequency.value=bin.base+bin.freq;
+
+    // Stereo separation via channel merger
+    const merger=actx.createChannelMerger(2);
+    binGainL=actx.createGain();binGainR=actx.createGain();
+    binGainL.gain.value=0.12;binGainR.gain.value=0.12;
+
+    binL.connect(binGainL);binR.connect(binGainR);
+    binGainL.connect(merger,0,0); // left channel
+    binGainR.connect(merger,0,1); // right channel
+    merger.connect(masterGain);
+
+    binL.start();binR.start();
+  }
+
+  // ─── AMBIENT DRONE LAYER ───
+  // Harmonic series: fundamental + octave + fifth + major third
+  const fund=55; // A1
+  const harmonics=[
+    {f:fund,     vol:0.08, type:'sine'},
+    {f:fund*2,   vol:0.05, type:'sine'},
+    {f:fund*3,   vol:0.025,type:'sine'},
+    {f:fund*1.5, vol:0.035,type:'sine'},
+    {f:fund*5/4, vol:0.02, type:'sine'},
+  ];
+  harmonics.forEach(h=>{
+    const osc=actx.createOscillator();
+    const gain=actx.createGain();
+    osc.type=h.type;osc.frequency.value=h.f;
+    gain.gain.value=h.vol;
+    osc.connect(gain);gain.connect(masterGain);
+    osc.start();
+    ambOscs.push(osc);ambGains.push(gain);
+  });
+
+  // ─── BREATH-LINKED WARM PAD ───
+  breathGain=actx.createGain();breathGain.gain.value=0;
+  const padOsc1=actx.createOscillator();padOsc1.type='sine';padOsc1.frequency.value=110;
+  const padOsc2=actx.createOscillator();padOsc2.type='sine';padOsc2.frequency.value=165; // fifth
+  const padOsc3=actx.createOscillator();padOsc3.type='sine';padOsc3.frequency.value=220;
+  const padGain1=actx.createGain();padGain1.gain.value=0.04;
+  const padGain2=actx.createGain();padGain2.gain.value=0.025;
+  const padGain3=actx.createGain();padGain3.gain.value=0.015;
+  padOsc1.connect(padGain1);padGain1.connect(breathGain);
+  padOsc2.connect(padGain2);padGain2.connect(breathGain);
+  padOsc3.connect(padGain3);padGain3.connect(breathGain);
+  breathGain.connect(masterGain);
+  padOsc1.start();padOsc2.start();padOsc3.start();
+  ambOscs.push(padOsc1,padOsc2,padOsc3);
+
+  // Fade in master
+  masterGain.gain.linearRampToValueAtTime(1.0,actx.currentTime+4);
+}
+
+function updateAudio(){
+  if(!actx||!sessionActive)return;
+  const br=BREATHS[cfg.breath];
+  const phase=br.phases[breathPhaseIdx];
+  // Breath pad swells on inhale, dims on exhale
+  if(breathGain){
+    const target=phase.name==='inhale'?0.06+breathProgress*0.08:
+                  phase.name==='hold'?0.1:
+                  0.08*(1-breathProgress);
+    breathGain.gain.linearRampToValueAtTime(target,actx.currentTime+0.1);
+  }
+  // Subtle binaural volume modulation with breath
+  if(binGainL){
+    const bVol=0.07+constraints.gamma*0.08+Math.sin(breathProgress*Math.PI)*0.035;
+    binGainL.gain.linearRampToValueAtTime(bVol,actx.currentTime+0.1);
+    binGainR.gain.linearRampToValueAtTime(bVol,actx.currentTime+0.1);
+  }
+  ambGains.forEach((gain,i)=>{
+    const base=[0.08,0.05,0.025,0.035,0.02][i]||0.02;
+    const shimmer=1+Math.sin(glT*(0.55+i*0.08)+i)*0.08;
+    gain.gain.linearRampToValueAtTime(base*(0.55+constraints.theta*0.75)*shimmer,actx.currentTime+0.2);
+  });
+}
+
+function fadeOutAudio(dur){
+  if(!actx)return;
+  masterGain.gain.linearRampToValueAtTime(0,actx.currentTime+dur);
+  setTimeout(()=>{
+    ambOscs.forEach(o=>{try{o.stop()}catch(e){}});
+    if(binL){try{binL.stop()}catch(e){}}
+    if(binR){try{binR.stop()}catch(e){}}
+    actx.close();actx=null;
+  },(dur+0.5)*1000);
+}
+
+// ─── BREATHING ENGINE ────────────────────────────────────────────
+function updateBreathing(dt){
+  if(!sessionActive)return;
+  const br=BREATHS[cfg.breath];
+  const phase=br.phases[breathPhaseIdx];
+  breathT+=dt;
+  breathProgress=clamp(breathT/phase.dur,0,1);
+
+  if(breathT>=phase.dur){
+    breathT-=phase.dur;
+    breathPhaseIdx=(breathPhaseIdx+1)%br.phases.length;
+    if(breathPhaseIdx===0)completeCycles++;
+    breathProgress=0;
+  }
+
+  // Sphere scale targets
+  const p=br.phases[breathPhaseIdx];
+  if(p.name==='inhale'){
+    targetScale=lerp(0.85,1.15,easeInOutSine(breathProgress));
+  }else if(p.name==='exhale'){
+    targetScale=lerp(1.15,0.85,easeInOutSine(breathProgress));
+  }else{ // hold
+    targetScale=targetScale; // maintain
+    // Subtle shimmer during hold
+    targetScale+=Math.sin(glT*3)*0.012;
+  }
+
+  // UI
+  const phaseEl=document.getElementById('breathPhase');
+  phaseEl.textContent=p.name==='hold'?'HOLD':p.name==='inhale'?'BREATHE IN':'BREATHE OUT';
+  phaseEl.className='show '+p.name;
+}
+
+function breathCycleProgress(){
+  const br=BREATHS[cfg.breath];
+  let elapsed=0;
+  for(let i=0;i<breathPhaseIdx;i++)elapsed+=br.phases[i].dur;
+  elapsed+=breathT;
+  const total=br.phases.reduce((a,p)=>a+p.dur,0);
+  return elapsed/total;
+}
+
+function mirrorFromTriad(lambda,gamma,theta){
+  const mean=(lambda+gamma+theta)/3;
+  const spread=Math.sqrt(((lambda-mean)**2+(gamma-mean)**2+(theta-mean)**2)/3);
+  const balance=clamp(1-(spread/(mean||1))*1.7,0,1);
+  return clamp(lambda*gamma*theta*balance,0,1);
+}
+
+function varianceOf(values){
+  if(values.length<24)return 0;
+  const mean=values.reduce((a,b)=>a+b,0)/values.length;
+  return values.reduce((a,b)=>a+(b-mean)*(b-mean),0)/values.length;
+}
+
+function classifyRegime(mirror,variance){
+  if(variance<0.001)return 'Frozen Basin';
+  if(variance>0.015)return 'Chaotic Oscillation';
+  if(mirror>0.28&&variance>=0.003&&variance<=0.008)return 'Breathing Ice';
+  if(mirror<0.14)return 'Mirror Thinning';
+  return 'Transitional';
+}
+
+function updateConstraints(dt){
+  const cycle=breathCycleProgress();
+  const breathWave=(1-Math.cos(cycle*TAU))/2;
+  const elapsed=clamp((Date.now()-sessionStart)/1000/sessionDur,0,1);
+  const settle=easeInOutSine(Math.min(elapsed*4.5,1));
+  const phase=BREATHS[cfg.breath].phases[breathPhaseIdx].name;
+  const bin=BINAURALS[cfg.bin];
+  const breathQuality=[1.0,0.94,1.02][cfg.breath]||0.98;
+  const gammaBias=bin.freq===40?0.13:bin.freq===10?0.08:bin.freq===6?0.03:-0.04;
+  const thetaBias=cfg.breath===2?0.12:cfg.breath===0?0.08:0.04;
+  const lambdaTarget=clamp(0.64+settle*0.18+Math.cos(cycle*TAU-0.55)*0.075+Math.sin(glT*0.61)*0.026,0.12,0.96);
+  const gammaTarget=clamp(0.60+settle*0.17+gammaBias+Math.sin(cycle*TAU+0.8)*0.085+Math.sin(glT*0.9)*0.022,0.1,0.97);
+  const thetaPhase=phase==='exhale'?0.08:phase==='hold'?0.03:0.0;
+  const thetaTarget=clamp(0.61+settle*0.14+thetaBias+thetaPhase+breathWave*0.08+Math.cos(glT*0.43)*0.024,0.1,0.97);
+  constraints.lambda=lerp(constraints.lambda,lambdaTarget,0.035);
+  constraints.gamma=lerp(constraints.gamma,gammaTarget,0.035);
+  constraints.theta=lerp(constraints.theta,thetaTarget*breathQuality,0.035);
+  constraints.mirror=mirrorFromTriad(constraints.lambda,constraints.gamma,constraints.theta);
+  mirrorSamples.push(constraints.mirror);
+  if(mirrorSamples.length>MAX_MIRROR_SAMPLES)mirrorSamples.shift();
+  constraints.variance=varianceOf(mirrorSamples);
+  constraints.regime=classifyRegime(constraints.mirror,constraints.variance);
+  targetScale+=((constraints.mirror-0.28)*0.16)+Math.sin(glT*1.7)*constraints.variance*7;
+  glowIntensity=lerp(glowIntensity,0.42+constraints.mirror*1.45+clamp(constraints.variance,0,0.012)*18,0.025);
+}
+
+function easeInOutSine(t){return -(Math.cos(Math.PI*t)-1)/2}
+
+// ─── HUD ─────────────────────────────────────────────────────────
+function sizeHUD(){
+  const c=document.getElementById('hud'),d=Math.min(devicePixelRatio,2);
+  c.width=innerWidth*d;c.height=innerHeight*d;
+  c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+}
+
+function drawHUD(){
+  const cv=document.getElementById('hud'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!sessionActive)return;
+  const dpr=Math.min(devicePixelRatio,2);ctx.save();ctx.scale(dpr,dpr);
+  const cW=innerWidth,cH=innerHeight;
+
+  // Breathing ring guide — circular progress around center
+  const cx=cW/2,cy=cH/2;
+  const ringR=Math.min(cW,cH)*0.28;
+  const br=BREATHS[cfg.breath];
+
+  // Calculate total progress through full cycle
+  let elapsed=0;
+  for(let i=0;i<breathPhaseIdx;i++)elapsed+=br.phases[i].dur;
+  elapsed+=breathT;
+  const totalCycle=br.phases.reduce((a,p)=>a+p.dur,0);
+  const cycleProg=elapsed/totalCycle;
+
+  // Outer ring (dim track)
+  ctx.beginPath();ctx.arc(cx,cy,ringR,0,TAU);
+  ctx.strokeStyle='rgba(255,255,255,.015)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Progress arc
+  const startAngle=-Math.PI/2;
+  ctx.beginPath();ctx.arc(cx,cy,ringR,startAngle,startAngle+cycleProg*TAU);
+  const phase=br.phases[breathPhaseIdx];
+  const arcColor=phase.name==='inhale'?'rgba(0,229,255,.12)':
+                  phase.name==='hold'?'rgba(179,136,255,.10)':'rgba(255,215,64,.10)';
+  ctx.strokeStyle=arcColor;ctx.lineWidth=2;ctx.stroke();
+
+  // Dot at progress position
+  const dotAngle=startAngle+cycleProg*TAU;
+  const dotX=cx+Math.cos(dotAngle)*ringR,dotY=cy+Math.sin(dotAngle)*ringR;
+  ctx.beginPath();ctx.arc(dotX,dotY,3,0,TAU);
+  ctx.fillStyle=phase.name==='inhale'?'rgba(0,229,255,.4)':
+                 phase.name==='hold'?'rgba(179,136,255,.3)':'rgba(255,215,64,.3)';
+  ctx.fill();
+
+  // Phase markers on ring
+  let accum=0;
+  br.phases.forEach((p,i)=>{
+    const a=startAngle+(accum/totalCycle)*TAU;
+    const mx=cx+Math.cos(a)*ringR,my=cy+Math.sin(a)*ringR;
+    ctx.beginPath();ctx.arc(mx,my,1.5,0,TAU);
+    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
+    accum+=p.dur;
+  });
+
+  ctx.restore();
+}
+
+// ─── TICK ────────────────────────────────────────────────────────
+function tick(){
+  const dt=0.016;
+  glT+=dt;
+
+  if(sessionActive){
+    updateBreathing(dt);
+    updateConstraints(dt);
+    updateAudio();
+
+    // Smooth sphere scale
+    sphereScale=lerp(sphereScale,targetScale,0.06);
+    ptsMat.uniforms.uScale.value=sphereScale;
+    const scaleGlow=sphereScale>1?0.7+sphereScale*0.3:0.4+sphereScale*0.2;
+    const matrixGlow=0.36+constraints.mirror*1.3+clamp(constraints.variance,0,0.012)*16;
+    glowIntensity=lerp(glowIntensity,Math.max(scaleGlow,matrixGlow),0.04);
+    ptsMat.uniforms.uGlow.value=0.4+glowIntensity*0.4;
+
+    // Timer
+    const elapsed=Math.min((Date.now()-sessionStart)/1000,sessionDur);
+    const remain=Math.max(0,sessionDur-elapsed);
+    const mm=Math.floor(remain/60),ss=Math.floor(remain%60);
+    document.getElementById('timer').textContent=
+      String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+
+    // Session end
+    if(elapsed>=sessionDur){
+      completeSession();
+    }
+  }
+
+  // Gentle rotation
+  const rotSpeed=sessionActive?0.008:0.015;
+  if(pts)pts.rotation.y=glT*rotSpeed;
+  if(pts)pts.rotation.x=Math.sin(glT*0.006)*0.04;
+
+  // Camera
+  const camZ=sessionActive?lerp(350,310,glowIntensity):400;
+  cam.position.z=lerp(cam.position.z,camZ,0.008);
+  cam.position.x=Math.sin(glT*0.01)*6;
+  cam.position.y=Math.sin(glT*0.008)*4;
+  cam.lookAt(0,0,0);
+
+  renderBloom();
+  drawHUD();
+  requestAnimationFrame(tick);
+}
+
+// ─── PARTICLE DRIFT ──────────────────────────────────────────────
+// Subtle organic motion in vertex shader would be ideal but we can
+// animate positions for a breathing effect
+let breathAnimFrame=0;
+function animateParticleBreath(){
+  if(!pts||!sessionActive)return;
+  // Already handled by uScale uniform — particles move with the sphere
+}
+
+// ─── SESSION CONTROL ─────────────────────────────────────────────
+function startSession(){
+  sessionDur=DURATIONS[cfg.dur].sec;
+  sessionStart=Date.now();
+  sessionActive=true;breathT=0;breathPhaseIdx=0;completeCycles=0;
+  mirrorSamples=[];
+  constraints={lambda:0.66,gamma:0.64,theta:0.66,mirror:0.27,variance:0,regime:'Warming'};
+
+  document.getElementById('gate').classList.add('gone');
+  initAudio();
+
+  setTimeout(()=>{
+    document.getElementById('breathPhase').classList.add('show');
+    document.getElementById('timer').classList.add('show');
+    document.getElementById('endBtn').classList.add('show');
+  },1500);
+}
+
+function endSession(){
+  completeSession();
+}
+
+function completeSession(){
+  sessionActive=false;
+  document.getElementById('breathPhase').classList.remove('show');
+  document.getElementById('timer').classList.remove('show');
+  document.getElementById('endBtn').classList.remove('show');
+
+  fadeOutAudio(4);
+
+  const elapsed=Math.min((Date.now()-sessionStart)/1000,sessionDur);
+  const mm=Math.floor(elapsed/60),ss=Math.floor(elapsed%60);
+  document.getElementById('compStat').textContent=
+    `${mm}m ${ss}s · ${completeCycles} breath cycles · ${BREATHS[cfg.breath].label} · ${BINAURALS[cfg.bin].label}`;
+
+  setTimeout(()=>{document.getElementById('complete').classList.add('show')},1500);
+}
+
+function returnToSetup(){
+  document.getElementById('complete').classList.remove('show');
+  document.getElementById('gate').classList.remove('gone');
+  // Re-show gate
+  setTimeout(()=>{document.getElementById('gate').style.opacity='1'},100);
+}
+
+// ─── SETUP UI ────────────────────────────────────────────────────
+function buildSetup(){
+  // Durations
+  const durRow=document.getElementById('durRow');
+  DURATIONS.forEach((d,i)=>{
+    const p=document.createElement('div');p.className='pill'+(i===cfg.dur?' on':'');
+    p.textContent=d.label;p.onclick=()=>{cfg.dur=i;selectPills('durRow',i)};
+    durRow.appendChild(p);
+  });
+
+  // Breathing patterns
+  const breathRow=document.getElementById('breathRow');
+  BREATHS.forEach((b,i)=>{
+    const p=document.createElement('div');p.className='pill'+(i===cfg.breath?' on':'');
+    p.innerHTML=`${b.label}<span class="pill-sub">${b.sub}</span>`;
+    p.onclick=()=>{cfg.breath=i;selectPills('breathRow',i)};
+    breathRow.appendChild(p);
+  });
+
+  // Binaural
+  const binRow=document.getElementById('binRow');
+  BINAURALS.forEach((b,i)=>{
+    const p=document.createElement('div');p.className='pill'+(i===cfg.bin?' on':'');
+    p.innerHTML=`${b.label}<span class="pill-sub">${b.sub}</span>`;
+    p.onclick=()=>{cfg.bin=i;selectPills('binRow',i)};
+    binRow.appendChild(p);
+  });
+}
+
+function selectPills(rowId,idx){
+  document.querySelectorAll(`#${rowId} .pill`).forEach((p,i)=>p.classList.toggle('on',i===idx));
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────────────
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&sessionActive)endSession();
+  if(e.key===' '&&!sessionActive){e.preventDefault();startSession()}
+});
+
+// ─── INIT ────────────────────────────────────────────────────────
+window.onload=()=>{
+  initGL();buildSetup();sizeHUD();tick();
+};
+</script>
+</body>
+</html>
