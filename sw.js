@@ -1,6 +1,6 @@
 // SPHERES Meditate service worker: works offline after the first visit.
 // Bump VERSION whenever index.html changes so phones pick up the new version.
-const VERSION = 'spheres-v3';
+const VERSION = 'spheres-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

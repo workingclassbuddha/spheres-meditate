@@ -39,7 +39,17 @@ button{font-family:inherit}
 #gate .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(10px,1.2vw,13px);letter-spacing:.52em;margin-right:-.52em;color:var(--txt2);text-transform:uppercase;opacity:0;animation:fi 2s .4s ease forwards;margin:6px 0 26px}
 @keyframes fi{to{opacity:1}}
 
-#setup{width:min(92vw,660px);max-height:min(74vh,760px);overflow-y:auto;touch-action:pan-y;opacity:0;animation:fi 1.5s .9s ease forwards;
+#quick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-8px 0 20px;opacity:0;animation:fi 1.5s .7s ease forwards}
+#quickBtn{padding:15px 46px;border:1px solid rgba(200,169,110,.45);background:linear-gradient(180deg,rgba(200,169,110,.14),rgba(200,169,110,.04));color:var(--gold2);
+  font-family:'Cinzel',serif;font-size:13px;letter-spacing:.3em;cursor:pointer;transition:all .5s;border-radius:2px;box-shadow:0 0 40px rgba(200,169,110,.1)}
+#quickBtn:hover{border-color:rgba(200,169,110,.8);box-shadow:0 0 60px rgba(200,169,110,.2)}
+#quickSub{font-family:'Fraunces',serif;font-style:italic;font-size:12px;color:var(--txt2);letter-spacing:.04em}
+#quickOr{font-size:8.5px;letter-spacing:.3em;color:var(--txt3);text-transform:uppercase;margin-top:6px}
+#fsGate{position:fixed;top:max(14px,2.5vh);right:max(14px,2vw);z-index:210;background:none;border:.5px solid var(--b2);color:var(--txt3);
+  border-radius:8px;padding:7px 11px;font-size:9px;letter-spacing:.2em;cursor:pointer;transition:all .3s}
+#fsGate:hover{color:var(--gold2);border-color:var(--gold-ring)}
+body.in-session #fsGate{display:none}
+#setup{width:min(92vw,660px);max-height:min(60vh,700px);overflow-y:auto;touch-action:pan-y;opacity:0;animation:fi 1.5s .9s ease forwards;
   padding:22px 24px 18px;border:.5px solid var(--b1);border-radius:18px;
   background:linear-gradient(180deg,rgba(10,10,22,.62),rgba(4,4,12,.72));
   backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);
@@ -161,10 +171,16 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <video id="heartVideo" playsinline muted></video>
+<button id="fsGate" class="fsbtn" title="Full screen (F)">FULL SCREEN</button>
 
 <div id="gate">
   <h1>SPHERES</h1>
   <div class="sub">Meditate</div>
+  <div id="quick">
+    <button id="quickBtn">QUICK START</button>
+    <div id="quickSub"></div>
+    <div id="quickOr">or shape your own session below</div>
+  </div>
   <div id="setup">
     <div class="setup-section">
       <div class="setup-label">Journey</div>
@@ -210,6 +226,7 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
 <div id="ctrl" class="chrome fades">
   <button class="cbtn" id="mixBtn" title="Mixer (M)">MIX</button>
   <button class="cbtn" id="zenBtn" title="Hide everything (H)">ZEN</button>
+  <button class="cbtn fsbtn" id="fsBtn" title="Full screen (F)">FULL</button>
   <button class="cbtn" id="pauseBtn" title="Pause (Space)">PAUSE</button>
   <button class="cbtn" id="endBtn" title="End (Esc)">END</button>
 </div>
@@ -1101,7 +1118,9 @@ function buildSetup(){
   const ch=$('customHz');ch.value=cfg.customHz;
   ch.oninput=()=>{cfg.customHz=parseFloat(ch.value);saveCfg();renderJourneyInfo()};
   document.querySelectorAll('[data-mix]').forEach(s=>{s.value=mix[s.dataset.mix];s.oninput=()=>{mix[s.dataset.mix]=parseFloat(s.value);applyMix()}});
-  $('startBtn').onclick=startSession;$('endBtn').onclick=completeSession;$('pauseBtn').onclick=togglePause;
+  $('startBtn').onclick=()=>{enterFS();startSession()};
+  $('quickBtn').onclick=quickStart;renderQuick();setInterval(renderQuick,60000);
+  $('fsGate').onclick=toggleFS;$('fsBtn').onclick=toggleFS;updateFSButtons();$('endBtn').onclick=completeSession;$('pauseBtn').onclick=togglePause;
   $('againBtn').onclick=returnToSetup;
   $('mixBtn').onclick=()=>{$('mixer').classList.toggle('open');$('mixBtn').classList.toggle('on')};
   $('zenBtn').onclick=()=>document.body.classList.add('zen');
@@ -1110,6 +1129,45 @@ function buildSetup(){
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.panel').classList.remove('open'));
   document.querySelectorAll('.panel').forEach(p=>p.onclick=e=>{if(e.target===p)p.classList.remove('open')});
   renderJourneyInfo();renderStats();
+}
+
+// ─── FULL SCREEN ─────────────────────────────────────────────────
+const fsSupported=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+const isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; // home-screen app is already full screen
+const fsActive=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function enterFS(){
+  if(!fsSupported||isStandalone||fsActive())return;
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  try{const p=req.call(el);if(p&&p.catch)p.catch(()=>{});}catch(e){}
+}
+function toggleFS(){
+  if(fsActive()){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex.call(document);if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+  else enterFS();
+}
+function updateFSButtons(){
+  const show=fsSupported&&!isStandalone,on=fsActive();
+  document.querySelectorAll('.fsbtn').forEach(b=>{b.classList.toggle('hidden',!show);b.textContent=b.id==='fsGate'?(on?'EXIT FULL SCREEN':'FULL SCREEN'):(on?'EXIT':'FULL');});
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{updateFSButtons();dispatchEvent(new Event('resize'))}));
+
+// ─── QUICK START: one tap, a sensible session for the time of day ─
+function quickPreset(){
+  const h=new Date().getHours();
+  if(h>=22||h<5)return{journey:2,dur:3,why:'for winding down tonight'};   // Sleep Descent · 20 min
+  if(h<11)return{journey:3,dur:1,why:'to start the day focused'};          // Focus · 10 min
+  if(h<17)return{journey:0,dur:1,why:'a midday reset'};                    // Settle · 10 min
+  return{journey:1,dur:2,why:'to let the day go'};                         // Deep Meditation · 15 min
+}
+function renderQuick(){
+  const q=quickPreset();
+  $('quickSub').textContent=`${JOURNEYS[q.journey].label} · ${DURS[q.dur]} min · ${q.why}`;
+}
+function quickStart(){
+  const q=quickPreset();
+  cfg.journey=q.journey;cfg.dur=q.dur;cfg.mode=JOURNEYS[q.journey].mode;saveCfg();
+  selectPills('jRow',cfg.journey);selectPills('durRow',cfg.dur);selectPills('modeRow',MODES.findIndex(m=>m.id===cfg.mode));
+  renderJourneyInfo();
+  enterFS();startSession();
 }
 
 function headphoneCheck(){
@@ -1334,7 +1392,8 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   poke();
   if(document.querySelector('.panel.open')){if(e.key==='Escape')document.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));return;}
-  if(e.key===' '){e.preventDefault();if(sessionActive)togglePause();else if(!$('complete').classList.contains('show'))startSession();}
+  if(e.key===' '){e.preventDefault();if(sessionActive)togglePause();else if(!$('complete').classList.contains('show')){enterFS();startSession();}}
+  else if(e.key==='f'||e.key==='F')toggleFS();
   else if(e.key==='Escape'&&sessionActive)completeSession();
   else if((e.key==='h'||e.key==='H')&&sessionActive)document.body.classList.toggle('zen');
   else if((e.key==='m'||e.key==='M')&&sessionActive)$('mixBtn').click();
