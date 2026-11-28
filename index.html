@@ -2,703 +2,1354 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#020209">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>SPHERES — Meditate</title>
-<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spheres">
+<meta name="description" content="A binaural meditation instrument with breath guidance and heart-coherence biofeedback.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600;900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:ital,opsz,wght@0,9..144,100;0,9..144,200;0,9..144,300;1,9..144,200&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;1,9..144,200;1,9..144,300&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --gold:#C8A96E;--gold2:#E8C988;--gold3:#F5DFA0;
-  --cyan:#4ECDC4;--violet:#9B91E0;--ember:#E8724A;--green:#7BDCB5;
-  --bg:#020209;--bg2:#070712;--txt:#EDE9E0;--txt2:#B8B4AF;--txt3:#4A4757;
-  --b1:rgba(255,255,255,.048);--b2:rgba(255,255,255,.09);
-  --gold-ring:rgba(200,169,110,.22);--gold-dim:rgba(200,169,110,.06);
+  --cyan:#4ECDC4;--violet:#9B91E0;--indigo:#6B70F0;--ember:#E8724A;
+  --bg:#020209;--txt:#EDE9E0;--txt2:#B8B4AF;--txt3:#6E6A7C;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.11);
+  --gold-ring:rgba(200,169,110,.3);
+  --band:#4ECDC4;
 }
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt2);font-family:'DM Mono',monospace;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased}
 canvas{position:fixed;top:0;left:0}
-#gl{z-index:1}
-#hud{z-index:2;pointer-events:none}
+#gl{z-index:1}#hud{z-index:2;pointer-events:none}
+button{font-family:inherit}
+.hidden{display:none!important}
 
-/* ─── GATE ─────────────────────────────────────────── */
-#gate{position:fixed;inset:0;z-index:200;background:
-  radial-gradient(ellipse 680px 520px at 50% 8%,rgba(200,169,110,.08),transparent 62%),
-  radial-gradient(ellipse 520px 380px at 16% 86%,rgba(78,205,196,.045),transparent 58%),
-  radial-gradient(ellipse 560px 410px at 86% 78%,rgba(155,145,224,.035),transparent 62%),
-  var(--bg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 3s;overflow:hidden}
-#gate::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.018;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain .38s steps(7) infinite}
-#gate::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:
-  linear-gradient(180deg,rgba(255,255,255,.025),transparent 20%,transparent 80%,rgba(0,0,0,.24)),
-  repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.024) 2px,rgba(0,0,0,.024) 4px)}
-#gate>*{position:relative;z-index:2}
+/* ─── GATE ─── */
+#gate{position:fixed;inset:0;z-index:200;
+  background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(2,2,9,.15),rgba(2,2,9,.72) 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 2.4s;padding:20px 0}
 #gate.gone{opacity:0;pointer-events:none}
-#gate h1{font-family:'Cinzel',serif;font-weight:300;font-size:clamp(36px,8vw,86px);color:var(--gold);letter-spacing:.34em;text-shadow:0 0 80px rgba(200,169,110,.18),0 0 180px rgba(200,169,110,.055);margin-bottom:8px;opacity:0;animation:fi 2s ease forwards}
-#gate .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(9px,1.15vw,13px);letter-spacing:.52em;color:var(--txt2);text-transform:uppercase;opacity:0;animation:fi 2s .4s ease forwards;margin-bottom:42px}
+#gate h1{font-family:'Cinzel',serif;font-weight:300;font-size:clamp(34px,7vw,78px);color:var(--gold);letter-spacing:.34em;margin-right:-.34em;text-shadow:0 0 80px rgba(200,169,110,.22);opacity:0;animation:fi 2s ease forwards}
+#gate .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(10px,1.2vw,13px);letter-spacing:.52em;margin-right:-.52em;color:var(--txt2);text-transform:uppercase;opacity:0;animation:fi 2s .4s ease forwards;margin:6px 0 26px}
 @keyframes fi{to{opacity:1}}
-@keyframes grain{0%{background-position:0 0}20%{background-position:-5px 4px}40%{background-position:5px -3px}60%{background-position:-4px -5px}80%{background-position:4px 5px}100%{background-position:0 0}}
 
-/* ─── SESSION SETUP ───────────────────────────────── */
-#setup{max-width:620px;width:min(90vw,620px);opacity:0;animation:fi 1.5s 1s ease forwards;
-  padding:24px 26px 22px;border:.5px solid var(--b1);border-radius:18px;
-  background:linear-gradient(180deg,rgba(10,10,22,.58),rgba(4,4,12,.66));
-  backdrop-filter:blur(28px) saturate(1.35);-webkit-backdrop-filter:blur(28px) saturate(1.35);
-  box-shadow:0 24px 90px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035);position:relative}
-#setup::before{content:'';position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,.24),rgba(78,205,196,.14),transparent)}
-.setup-section{margin-bottom:21px}
-.setup-label{font-size:clamp(6px,.72vw,8px);letter-spacing:.32em;color:var(--txt3);text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:10px}
-.setup-label::before{content:'';width:13px;height:.5px;background:var(--gold);opacity:.55}
-.pill-row{display:flex;gap:7px;flex-wrap:wrap}
-.pill{padding:9px 14px;border:.5px solid var(--b1);background:rgba(255,255,255,.014);color:var(--txt3);font-size:clamp(7px,.9vw,9px);letter-spacing:.09em;cursor:pointer;border-radius:10px;transition:all .28s;font-family:'DM Mono',monospace;min-height:34px}
-.pill:hover{border-color:rgba(200,169,110,.24);color:var(--txt2);background:rgba(200,169,110,.035)}
-.pill.on{border-color:var(--gold-ring);color:var(--gold2);background:linear-gradient(180deg,rgba(200,169,110,.105),rgba(200,169,110,.035));box-shadow:inset 0 0 0 .5px rgba(200,169,110,.12),0 0 26px rgba(200,169,110,.045)}
-.pill .pill-sub{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(6px,.62vw,7px);letter-spacing:.08em;color:rgba(184,180,175,.45);margin-top:4px;display:block}
-#startBtn{display:block;margin:28px auto 0;padding:17px 54px;border:1px solid var(--gold-ring);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-weight:400;font-size:clamp(9px,1.25vw,12px);letter-spacing:.27em;cursor:pointer;transition:all .65s;border-radius:0;position:relative;overflow:hidden}
-#startBtn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(200,169,110,.09),transparent);transform:translateX(-100%);transition:transform .7s}
-#startBtn:hover::before{transform:translateX(100%)}
-#startBtn:hover{border-color:rgba(200,169,110,.55);box-shadow:0 0 58px rgba(200,169,110,.11),inset 0 0 28px rgba(200,169,110,.035)}
-.headphone-note{text-align:center;font-family:'Fraunces',serif;font-size:clamp(8px,.82vw,10px);color:rgba(184,180,175,.42);letter-spacing:.08em;margin-top:16px;font-style:italic}
-.headphone-note em{color:var(--violet);font-style:normal;font-family:'DM Mono',monospace;font-size:clamp(6px,.68vw,8px);letter-spacing:.22em;text-transform:uppercase}
+#setup{width:min(92vw,660px);max-height:min(74vh,760px);overflow-y:auto;touch-action:pan-y;opacity:0;animation:fi 1.5s .9s ease forwards;
+  padding:22px 24px 18px;border:.5px solid var(--b1);border-radius:18px;
+  background:linear-gradient(180deg,rgba(10,10,22,.62),rgba(4,4,12,.72));
+  backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);
+  box-shadow:0 24px 90px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);scrollbar-width:thin;scrollbar-color:rgba(200,169,110,.2) transparent}
+.setup-section{margin-bottom:18px}
+.setup-label{font-size:9px;letter-spacing:.3em;color:var(--txt3);text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.setup-label::before{content:'';width:13px;height:.5px;background:var(--gold);opacity:.6}
+.setup-label .opt{letter-spacing:.12em;text-transform:none;font-style:italic;opacity:.7}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:8px 12px;border:.5px solid var(--b1);background:rgba(255,255,255,.015);color:var(--txt3);font-size:10px;letter-spacing:.08em;cursor:pointer;border-radius:10px;transition:all .25s;min-height:34px;text-align:left}
+.pill:hover{border-color:rgba(200,169,110,.28);color:var(--txt2)}
+.pill.on{border-color:var(--gold-ring);color:var(--gold2);background:linear-gradient(180deg,rgba(200,169,110,.12),rgba(200,169,110,.04));box-shadow:0 0 24px rgba(200,169,110,.06)}
+.pill .pill-sub{font-family:'Fraunces',serif;font-style:italic;font-size:9px;letter-spacing:.04em;color:rgba(184,180,175,.5);margin-top:3px;display:block}
+.pill .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.pill.round{min-width:38px;text-align:center}
+.jinfo{margin-top:12px;padding:12px 14px;border-left:1px solid var(--band);background:rgba(255,255,255,.018);border-radius:0 10px 10px 0;transition:border-color .6s}
+.jinfo .jd{font-family:'Fraunces',serif;font-weight:300;font-size:12.5px;line-height:1.55;color:var(--txt2)}
+.jinfo .je{margin-top:8px;font-size:9.5px;line-height:1.6;color:var(--txt3);letter-spacing:.02em}
+.jinfo .je b{color:var(--gold);font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:8.5px;margin-right:6px}
+.jinfo .jcurve{display:block;position:static;width:100%;height:46px;margin-top:10px}
+.custom-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.custom-row span{font-size:11px;color:var(--gold2);min-width:96px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:2px;background:rgba(255,255,255,.1);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(200,169,110,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--gold);cursor:pointer}
+#startBtn{display:block;margin:22px auto 0;padding:16px 56px;border:1px solid var(--gold-ring);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.3em;cursor:pointer;transition:all .6s;position:relative;overflow:hidden}
+#startBtn:hover{border-color:rgba(200,169,110,.6);box-shadow:0 0 58px rgba(200,169,110,.14),inset 0 0 28px rgba(200,169,110,.05)}
+.headphone-note{text-align:center;font-family:'Fraunces',serif;font-size:11px;color:rgba(184,180,175,.5);margin-top:13px;font-style:italic}
+.headphone-note em{color:var(--violet);font-style:normal;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+.links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px;color:var(--txt3);font-size:9px}
+.links button{background:none;border:0;color:var(--txt3);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;padding:4px 6px;transition:color .3s}
+.links button:hover{color:var(--gold2)}
+#stats{text-align:center;font-size:9px;letter-spacing:.22em;color:var(--txt3);text-transform:uppercase;margin-top:10px;min-height:12px}
 
-/* ─── SESSION UI ──────────────────────────────────── */
-.session-ui{position:fixed;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.5s}
-.session-ui.show{opacity:1}
-#breathPhase{position:fixed;top:clamp(14px,3vh,28px);left:50%;transform:translateX(-50%);z-index:10;
-  font-family:'Cinzel',serif;font-size:clamp(11px,2.2vw,22px);letter-spacing:.35em;
-  color:rgba(255,215,64,.25);transition:color 1.2s,opacity 1.5s;opacity:0;text-transform:uppercase}
-#breathPhase.show{opacity:1}
-#breathPhase.inhale{color:rgba(0,229,255,.4)}
-#breathPhase.hold{color:rgba(179,136,255,.3)}
-#breathPhase.exhale{color:rgba(255,215,64,.3)}
+/* ─── SESSION CHROME ─── */
+.chrome{position:fixed;z-index:10;opacity:0;pointer-events:none;transition:opacity 1.2s}
+body.in-session .chrome{opacity:1;pointer-events:auto}
+body.in-session.idle .chrome.fades{opacity:0;pointer-events:none}
+body.zen .chrome{opacity:0!important;pointer-events:none!important}
+#breathPhase{top:max(18px,3.5vh);left:50%;transform:translateX(-50%);font-family:'Cinzel',serif;font-size:clamp(13px,2.1vw,22px);letter-spacing:.4em;margin-right:-.4em;color:rgba(237,233,224,.42);text-transform:uppercase;pointer-events:none!important;transition:color 1.2s,opacity 1.2s;text-align:center;white-space:nowrap}
+#breathPhase small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;margin-top:8px;color:rgba(184,180,175,.3)}
+#timer{bottom:max(18px,3vh);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.32em;color:rgba(184,180,175,.45);pointer-events:none!important}
+#badge{top:max(16px,3vh);left:max(16px,2.2vw);pointer-events:none!important;max-width:280px}
+#badge .bn{font-family:'Cinzel',serif;font-size:clamp(15px,1.8vw,20px);letter-spacing:.3em;color:var(--band);transition:color 1.5s;text-shadow:0 0 30px currentColor}
+#badge .bh{font-size:11px;letter-spacing:.12em;color:var(--txt2);margin-top:6px}
+#badge .bs{font-family:'Fraunces',serif;font-style:italic;font-size:11px;color:var(--txt3);margin-top:4px;line-height:1.4}
+#badge .bc{font-size:8.5px;letter-spacing:.14em;color:var(--txt3);margin-top:8px;line-height:1.7}
+#ctrl{bottom:max(16px,3vh);right:max(16px,2vw);display:flex;gap:6px}
+.cbtn{padding:8px 13px;border:.5px solid var(--b2);background:rgba(2,2,9,.5);color:var(--txt3);font-size:9px;letter-spacing:.2em;cursor:pointer;border-radius:8px;transition:all .3s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cbtn:hover,.cbtn.on{color:var(--gold2);border-color:var(--gold-ring)}
+#mixer{bottom:calc(max(16px,3vh) + 46px);right:max(16px,2vw);width:250px;padding:14px 16px;border:.5px solid var(--b2);border-radius:12px;background:rgba(4,4,12,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);touch-action:auto}
+#mixer:not(.open){opacity:0!important;pointer-events:none!important}
+.mrow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.mrow label{font-size:8.5px;letter-spacing:.2em;color:var(--txt3);text-transform:uppercase;width:62px}
+#pausedVeil{inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;letter-spacing:.5em;color:rgba(200,169,110,.5);font-size:14px;background:rgba(2,2,9,.35);pointer-events:none!important}
+#pausedVeil:not(.on){opacity:0!important}
 
-#timer{position:fixed;bottom:clamp(14px,3vh,28px);left:50%;transform:translateX(-50%);z-index:10;
-  font-size:clamp(8px,1.2vw,12px);letter-spacing:.3em;color:#1a1a2a;opacity:0;transition:opacity 1.5s}
-#timer.show{opacity:1}
-
-#endBtn{position:fixed;bottom:clamp(14px,3vh,28px);right:clamp(14px,2vw,28px);z-index:12;
-  padding:6px 14px;border:1px solid rgba(255,255,255,.03);background:rgba(1,2,8,.4);
-  color:#2a2a3a;font-size:clamp(6px,.7vw,7px);letter-spacing:.2em;cursor:pointer;
-  border-radius:5px;transition:all .4s;font-family:'DM Mono',monospace;opacity:0;pointer-events:none}
-#endBtn.show{opacity:1;pointer-events:auto}
-#endBtn:hover{border-color:rgba(255,255,255,.08);color:#555}
-
-/* ─── COMPLETION ──────────────────────────────────── */
-#complete{position:fixed;inset:0;z-index:180;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 3s;pointer-events:none}
+/* ─── COMPLETE ─── */
+#complete{position:fixed;inset:0;z-index:180;background:radial-gradient(ellipse at center,rgba(2,2,9,.55),rgba(2,2,9,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 2.5s;pointer-events:none;text-align:center;padding:20px}
 #complete.show{opacity:1;pointer-events:auto}
-#complete h2{font-family:'Cinzel',serif;font-size:clamp(16px,3vw,32px);color:var(--gold);letter-spacing:.2em;margin-bottom:6px;text-shadow:0 0 40px rgba(255,215,64,.06)}
-#complete .stat{font-size:clamp(7px,.9vw,9px);letter-spacing:.2em;color:#2a2a3a;margin-bottom:24px}
-#complete button{padding:12px 36px;border:1px solid rgba(255,215,64,.12);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-size:clamp(8px,1vw,10px);letter-spacing:.2em;cursor:pointer;border-radius:0;transition:all .4s;margin:5px}
-#complete button:hover{border-color:rgba(255,215,64,.3)}
+#complete h2{font-family:'Cinzel',serif;font-weight:300;font-size:clamp(18px,3vw,32px);color:var(--gold);letter-spacing:.24em;margin-bottom:12px}
+#complete .stat{font-size:10px;letter-spacing:.18em;color:var(--txt3);margin-bottom:8px;line-height:1.8}
+#compBands{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 22px;font-size:10px;letter-spacing:.14em}
+#complete .setup-label{justify-content:center}
+#complete .pill-row{justify-content:center}
+#compDelta{font-family:'Fraunces',serif;font-style:italic;font-size:13px;color:var(--txt2);min-height:20px;margin:12px 0 18px}
+.gbtn{padding:12px 34px;border:1px solid rgba(200,169,110,.2);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;cursor:pointer;transition:all .4s;margin:4px}
+.gbtn:hover{border-color:rgba(200,169,110,.5)}
+
+/* ─── PANELS ─── */
+.panel{position:fixed;inset:0;z-index:300;background:rgba(2,2,9,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+.panel.open{opacity:1;pointer-events:auto}
+.panel .inner{width:min(92vw,720px);max-height:86vh;overflow-y:auto;touch-action:pan-y;padding:30px 32px;border:.5px solid var(--b2);border-radius:18px;background:rgba(6,6,16,.92);user-select:text;-webkit-user-select:text}
+.panel h3{font-family:'Cinzel',serif;font-weight:400;color:var(--gold);letter-spacing:.24em;font-size:16px;margin-bottom:18px}
+.panel h4{font-size:9.5px;letter-spacing:.28em;color:var(--gold2);text-transform:uppercase;margin:22px 0 8px;font-weight:400}
+.panel p,.panel li{font-family:'Fraunces',serif;font-weight:300;font-size:13.5px;line-height:1.65;color:var(--txt2)}
+.panel ul{padding-left:18px}
+.panel a{color:var(--cyan);text-decoration:none;border-bottom:.5px solid rgba(78,205,196,.3)}
+.panel .close{float:right;background:none;border:.5px solid var(--b2);color:var(--txt3);border-radius:8px;padding:6px 12px;font-size:9px;letter-spacing:.2em;cursor:pointer}
+.btable{width:100%;border-collapse:collapse;margin-top:6px;font-size:10.5px}
+.btable td,.btable th{padding:7px 6px;border-bottom:.5px solid var(--b1);text-align:left;color:var(--txt2);font-weight:400}
+.btable th{font-size:8.5px;letter-spacing:.2em;color:var(--txt3);text-transform:uppercase}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+.kpi{border:.5px solid var(--b1);border-radius:12px;padding:14px 12px;text-align:center}
+.kpi .v{font-family:'Cinzel',serif;font-size:22px;color:var(--gold2)}
+.kpi .l{font-size:8px;letter-spacing:.22em;color:var(--txt3);text-transform:uppercase;margin-top:6px}
+.muted{color:var(--txt3)!important;font-size:11px!important}
+.heart-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#heartStatus{font-size:10.5px;letter-spacing:.06em;color:var(--txt2)}
+#heartStatus.ok{color:#F08A9A}
+.hwave{position:static;display:block;width:100%;height:34px;margin-top:8px}
+.hint{font-family:'Fraunces',serif;font-style:italic;font-size:11px;color:var(--txt3);margin-top:8px;line-height:1.55}
+#heartVideo{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px}
+.itext,#note{width:100%;margin-top:9px;padding:10px 12px;border:.5px solid var(--b1);border-radius:10px;background:rgba(255,255,255,.02);
+  color:var(--txt);font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:13px;outline:none;transition:border-color .3s;user-select:text;-webkit-user-select:text;touch-action:auto}
+.itext:focus,#note:focus{border-color:var(--gold-ring)}
+.itext::placeholder,#note::placeholder{color:var(--txt3)}
+#note{width:min(86vw,440px);height:70px;resize:none;margin:0 0 6px;display:block;margin-left:auto;margin-right:auto}
+#noteSaved{font-size:9px;letter-spacing:.2em;color:var(--txt3);min-height:12px;margin-bottom:14px;text-transform:uppercase}
+#intentionShow{position:fixed;left:50%;top:68%;transform:translate(-50%,0);z-index:11;pointer-events:none;text-align:center;
+  font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(16px,2.4vw,26px);color:rgba(237,233,224,.75);letter-spacing:.04em;
+  opacity:0;transition:opacity 2.5s;max-width:80vw;text-shadow:0 0 30px rgba(0,0,0,.8)}
+#intentionShow small{display:block;font-family:'DM Mono',monospace;font-style:normal;font-size:9px;letter-spacing:.35em;color:rgba(200,169,110,.6);margin-bottom:10px}
+#intentionShow.on{opacity:1}
+#reveal{font-size:10.5px;letter-spacing:.16em;color:var(--violet);min-height:16px;margin:-6px 0 16px;text-transform:uppercase;line-height:1.7}
+@media (max-width:620px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  #badge .bc{display:none}
+  #badge{max-width:80vw}
+  #breathPhase{top:calc(max(16px,3vh) + 84px)}
+  #timer{display:none}
+  #ctrl{left:16px;right:16px;justify-content:space-between}
+  #ctrl .cbtn{flex:1}
+  #mixer{left:16px;right:16px;width:auto}
+}
 </style>
 </head>
 <body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<video id="heartVideo" playsinline muted></video>
+
 <div id="gate">
   <h1>SPHERES</h1>
   <div class="sub">Meditate</div>
   <div id="setup">
     <div class="setup-section">
-      <div class="setup-label">Duration</div>
-      <div class="pill-row" id="durRow"></div>
+      <div class="setup-label">Journey</div>
+      <div class="pill-row" id="jRow"></div>
+      <div class="jinfo" id="jInfo"></div>
+      <div class="custom-row hidden" id="customRow">
+        <input type="range" id="customHz" min="1" max="45" step="0.5" aria-label="Custom beat frequency">
+        <span id="customVal"></span>
+      </div>
     </div>
-    <div class="setup-section">
-      <div class="setup-label">Breathing Pattern</div>
-      <div class="pill-row" id="breathRow"></div>
+    <div class="setup-section"><div class="setup-label">Duration</div><div class="pill-row" id="durRow"></div></div>
+    <div class="setup-section"><div class="setup-label">Breath</div><div class="pill-row" id="breathRow"></div></div>
+    <div class="setup-section"><div class="setup-label">Delivery</div><div class="pill-row" id="modeRow"></div></div>
+    <div class="setup-section"><div class="setup-label">Texture</div><div class="pill-row" id="noiseRow"></div></div>
+    <div class="setup-section"><div class="setup-label">Guidance <span class="opt">so you can practise with eyes closed</span></div><div class="pill-row" id="guideRow"></div></div>
+    <div class="setup-section"><div class="setup-label">Heart sensor <span class="opt">optional · real biofeedback</span></div>
+      <div class="heart-row"><button class="pill" id="heartBtn">Connect heart sensor</button><span id="heartStatus"></span></div>
+      <canvas class="hwave hidden" id="heartWave"></canvas>
+      <div class="hint" id="heartHint">Your phone's camera reads your pulse through a fingertip, the way pulse-oximeter apps do. The sphere then responds to your real heart rhythm. Video never leaves this device and is never stored.</div>
     </div>
-    <div class="setup-section">
-      <div class="setup-label">Binaural Frequency</div>
-      <div class="pill-row" id="binRow"></div>
+    <div class="setup-section"><div class="setup-label">Blind test <span class="opt">is it the beat, or the quiet?</span></div><div class="pill-row" id="blindRow"></div><div class="hint" id="blindHint"></div></div>
+    <div class="setup-section"><div class="setup-label">Intention <span class="opt">optional · what is this session for?</span></div>
+      <div class="pill-row" id="intRow"></div>
+      <input class="itext" id="intText" maxlength="80" placeholder="or write your own…" aria-label="Your own intention">
     </div>
-    <button id="startBtn" onclick="startSession()">BEGIN</button>
-    <div class="headphone-note"><em>Headphones required</em> for binaural beats</div>
+    <div class="setup-section"><div class="setup-label">How calm do you feel right now? <span class="opt">optional · 1 tense, 5 serene</span></div><div class="pill-row" id="preRow"></div></div>
+    <button id="startBtn">BEGIN</button>
+    <div class="headphone-note" id="hpNote"></div>
+    <div class="links">
+      <button id="hpCheck">Headphone check</button>
+      <button data-open="science">The science</button>
+      <button data-open="journal">Journal</button>
+    </div>
+    <div id="stats"></div>
   </div>
 </div>
 
-<canvas id="gl"></canvas>
-<canvas id="hud"></canvas>
-<div id="breathPhase"></div>
-<div id="timer"></div>
-<button id="endBtn" onclick="endSession()">END</button>
+<div id="badge" class="chrome fades"><div class="bn" id="bName">ALPHA</div><div class="bh" id="bHz"></div><div class="bs" id="bState"></div><div class="bc" id="bCarrier"></div></div>
+<div id="breathPhase" class="chrome"></div>
+<div id="timer" class="chrome fades"></div>
+<div id="pausedVeil" class="chrome">PAUSED</div>
+<div id="intentionShow"></div>
+<div id="ctrl" class="chrome fades">
+  <button class="cbtn" id="mixBtn" title="Mixer (M)">MIX</button>
+  <button class="cbtn" id="zenBtn" title="Hide everything (H)">ZEN</button>
+  <button class="cbtn" id="pauseBtn" title="Pause (Space)">PAUSE</button>
+  <button class="cbtn" id="endBtn" title="End (Esc)">END</button>
+</div>
+<div id="mixer" class="chrome">
+  <div class="mrow"><label>Master</label><input type="range" min="0" max="1" step="0.01" data-mix="master"></div>
+  <div class="mrow"><label>Beat</label><input type="range" min="0" max="1" step="0.01" data-mix="beat"></div>
+  <div class="mrow"><label>Drone</label><input type="range" min="0" max="1" step="0.01" data-mix="drone"></div>
+  <div class="mrow"><label>Texture</label><input type="range" min="0" max="1" step="0.01" data-mix="noise"></div>
+  <div class="mrow"><label>Guide</label><input type="range" min="0" max="1" step="0.01" data-mix="guide"></div>
+  <div class="mrow"><label>Space</label><input type="range" min="0" max="1" step="0.01" data-mix="space"></div>
+</div>
 
 <div id="complete">
   <h2>SESSION COMPLETE</h2>
   <div class="stat" id="compStat"></div>
+  <div id="compBands"></div>
+  <div class="setup-label">How calm do you feel now?</div>
+  <div class="pill-row" id="postRow"></div>
+  <div id="compDelta"></div>
+  <div id="reveal"></div>
+  <textarea id="note" maxlength="600" placeholder="A note to your future self: what did you notice?" aria-label="Reflection note"></textarea>
+  <div id="noteSaved"></div>
   <div>
-    <button onclick="returnToSetup()">AGAIN</button>
-    <button onclick="location.reload()">EXIT</button>
+    <button class="gbtn" id="againBtn">AGAIN</button>
+    <button class="gbtn" data-open="journal">JOURNAL</button>
   </div>
 </div>
 
+<div class="panel" id="science"><div class="inner">
+  <button class="close" data-close>CLOSE</button>
+  <h3>THE SCIENCE</h3>
+  <p>SPHERES is built on what the research actually supports, and is honest about what it does not. <em>What cannot be verified is not claimed.</em></p>
+
+  <h4>How a binaural beat works</h4>
+  <p>Each ear hears a pure tone, slightly different in pitch, for example 197 Hz on the left and 203 Hz on the right. Neither tone beats on its own. Your auditory brainstem (the superior olivary complex), which compares the timing of sound between your ears, combines them and produces a perceived pulse at the <em>difference</em>: 6 Hz. The beat exists only inside your head, which is why binaural mode needs headphones.</p>
+
+  <h4>Carrier tones are chosen deliberately</h4>
+  <p>Binaural beats are heard most clearly on low carrier tones, roughly 90–800 Hz, and fade above about 1–1.5 kHz (Licklider et al., 1950; Perrott &amp; Musicant). Lower carriers are also rated as more comfortable. SPHERES uses 180–240 Hz carriers for slow beats and 400 Hz for 40 Hz, where a low base frequency preserves the brain response.</p>
+
+  <h4>Isochronic pulses</h4>
+  <p>Isochronic delivery switches a single tone on and off rhythmically. It works through speakers and drives stronger steady-state responses at fast rates, so the Gamma 40 journey uses it by default. Binaural beats are perceived only weakly above about 30 Hz. "Both" layers the two.</p>
+
+  <h4>The bands</h4>
+  <table class="btable">
+    <tr><th>Band</th><th>Range</th><th>Typically associated with</th></tr>
+    <tr><td style="color:#7C80F2">Delta</td><td>0.5–4 Hz</td><td>Deep, dreamless sleep</td></tr>
+    <tr><td style="color:#A493F7">Theta</td><td>4–8 Hz</td><td>Drowsiness, inward absorption, frontal-midline theta in meditation</td></tr>
+    <tr><td style="color:#4ECDC4">Alpha</td><td>8–13 Hz</td><td>Relaxed, eyes-closed wakefulness</td></tr>
+    <tr><td style="color:#E6B86B">Beta</td><td>13–30 Hz</td><td>Alert, engaged attention</td></tr>
+    <tr><td style="color:#F2EEFF">Gamma</td><td>30+ Hz</td><td>Sensory binding; the 40 Hz auditory steady-state response</td></tr>
+  </table>
+
+  <h4>Visuals that show the frequency, calmly</h4>
+  <p>The sphere shows the beat as <em>space</em>, not speed. Its surface carries one wave ring for every hertz of the beat: two broad swells in delta, six rings in theta, ten in alpha, forty fine ripples at gamma. Its colour follows the band. As a journey glides from one frequency to another, the rings gradually multiply or merge. The rings drift slowly, at tidal speeds well under one cycle per second, because shaking anything at 4–40 Hz reads as vibration rather than calm, and flashing at 3–30 Hz can trigger seizures in photosensitive people. SPHERES never strobes. The audio carries the rhythm; the sphere lets you see it.</p>
+
+  <h4>What the evidence says</h4>
+  <ul>
+    <li>A meta-analysis of 22 studies found a medium, consistent effect of binaural beats on anxiety, memory, attention and pain (g ≈ 0.45). Longer exposure helped, and listening <em>before</em> a task worked better than during it. <a href="https://pubmed.ncbi.nlm.nih.gov/30073406/" target="_blank" rel="noopener">Garcia-Argibay et al., 2019</a></li>
+    <li>A 2023 meta-analysis of memory and attention found a similar effect (g ≈ 0.40), with conflicting results for theta and beta. <a href="https://pubmed.ncbi.nlm.nih.gov/35842538/" target="_blank" rel="noopener">Psychological Research, 2023</a></li>
+    <li>Whether beats actually <em>entrain</em> EEG rhythms is unsettled: of 14 studies, 5 supported entrainment, 8 contradicted it and 1 was mixed. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10198548/" target="_blank" rel="noopener">Ingendoh, Posny &amp; Heine, 2023</a></li>
+  </ul>
+  <p>So treat SPHERES as a carefully designed relaxation instrument: a guided breath, a sound environment and a beat that may help. It is not a medical device. The Journal records your calm before and after each session, so you can test the effect on yourself.</p>
+
+  <h4>Heart coherence: measured, not assumed</h4>
+  <p>Breathing slowly, around five to six breaths a minute, makes your heart rate rise as you inhale and fall as you exhale, in a smooth wave. The heart sensor measures this. Each heartbeat changes how much light passes through your fingertip, so the camera sees a faint pulse (photoplethysmography). SPHERES finds each beat, measures the gaps between them, and computes:</p>
+  <ul>
+    <li><b>Heart rate</b>, from the most recent beats.</li>
+    <li><b>RMSSD</b>, a standard short-term heart-rate-variability measure.</li>
+    <li><b>Coherence</b>: how much of your heart rhythm's variation sits in one slow, breath-paced wave (0.04–0.26 Hz), compared with everything else. Low under 1, medium 1–3, high above 3.</li>
+  </ul>
+  <p>Heart-rate-variability biofeedback has the strongest evidence of anything in this app. A meta-analysis of 24 studies found a large reduction in stress and anxiety (g ≈ 0.83) <a href="https://www.cambridge.org/core/journals/psychological-medicine/article/effect-of-heart-rate-variability-biofeedback-training-on-stress-and-anxiety-a-metaanalysis/A839E9C968E54774DF5C8FB186764EF0" target="_blank" rel="noopener">(Goessl, Curtiss &amp; Hofmann, 2017)</a>. Phone-camera readings at rest agree well with ECG for heart rate and RMSSD <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4309304/" target="_blank" rel="noopener">(Peng et al., 2015)</a>, but movement and finger pressure cause errors, so keep still and press lightly. This is a wellness tool, not a medical measurement.</p>
+
+  <h4>Testing it on yourself</h4>
+  <p>Expectation is powerful: feeling calmer after a session does not show that the beat did it. With Blind test on, a coin flip makes about half your binaural sessions controls. Both ears hear the same tone, so there is no beat. Everything else is identical, including what the screen shows, and you learn which it was only after you rate your calm. Over many sessions, the Journal compares beat sessions with controls and tells you plainly whether it can see a difference.</p>
+
+  <h4>Safety</h4>
+  <p>Keep the volume low and comfortable. Never listen while driving or operating machinery. If you have epilepsy, a seizure disorder, a pacemaker or a psychiatric condition, check with a clinician first.</p>
+</div></div>
+
+<div class="panel" id="journal"><div class="inner">
+  <button class="close" data-close>CLOSE</button>
+  <h3>JOURNAL</h3>
+  <div id="journalBody"></div>
+</div></div>
+
 <script>
 // ============================================================================
-// SPHERES MEDITATE
-// The sphere IS the breath. Binaural beats entrain. Particles follow.
+// SPHERES MEDITATE — v2
+// A binaural instrument. The beat is real, the breath is guided, and the sphere
+// moves at the brainwave rate the sound is presenting.
 // ============================================================================
 const TAU=Math.PI*2,PHI=(1+Math.sqrt(5))/2;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const ease=t=>-(Math.cos(Math.PI*t)-1)/2;
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ─── CONFIG ──────────────────────────────────────────────────────
-const DURATIONS=[
-  {label:'3 min',sec:180},{label:'5 min',sec:300},{label:'10 min',sec:600},
-  {label:'15 min',sec:900},{label:'20 min',sec:1200}
+// ─── BRAINWAVE BANDS ─────────────────────────────────────────────
+const BANDS=[
+  {name:'Delta',lo:0,hi:4,  center:2,  col:[0.42,0.44,0.98],hex:'#7C80F2',state:`Deep, dreamless sleep`},
+  {name:'Theta',lo:4,hi:8,  center:5.7,col:[0.64,0.52,0.99],hex:'#A493F7',state:`Drowsy, inward, meditative absorption`},
+  {name:'Alpha',lo:8,hi:13, center:10, col:[0.28,0.82,0.78],hex:'#4ECDC4',state:`Relaxed, eyes-closed wakefulness`},
+  {name:'Beta', lo:13,hi:30,center:18, col:[0.92,0.72,0.40],hex:'#E6B86B',state:`Alert, engaged attention`},
+  {name:'Gamma',lo:30,hi:999,center:40,col:[0.95,0.93,1.00],hex:'#F2EEFF',state:`Sensory binding · 40 Hz steady-state response`},
 ];
+const bandIndex=f=>{for(let i=0;i<BANDS.length;i++)if(f>=BANDS[i].lo&&f<BANDS[i].hi)return i;return 4};
+function bandWeights(f){
+  const lf=Math.log(Math.max(f,0.5));
+  const w=BANDS.map(b=>Math.exp(-(((lf-Math.log(b.center))/0.34)**2)));
+  const s=w.reduce((a,b)=>a+b,0)||1;return w.map(x=>x/s);
+}
+
+// ─── JOURNEYS (beat schedule as [progress, Hz] keyframes) ────────
+const JOURNEYS=[
+  {label:'Settle',sub:'Alpha · 10 Hz',keys:[[0,12],[0.22,10],[1,10]],carrier:220,mode:'binaural',
+   desc:`Eases from low beta into steady alpha, the rhythm that dominates relaxed, eyes-closed rest. A good everyday reset.`,
+   ev:['Moderate',`Binaural beats show a medium effect on self-reported anxiety across trials (g≈0.45). Direct EEG entrainment is inconsistent.`]},
+  {label:'Deep Meditation',sub:'Alpha → Theta 6 Hz',keys:[[0,10],[0.3,6],[0.88,6],[1,10]],carrier:200,mode:'binaural',
+   desc:`Descends from alpha into theta, the band linked with absorbed, inward attention in experienced meditators (frontal-midline theta), then returns you to alpha before the bell.`,
+   ev:['Preliminary',`Theta beats are widely used for meditation, but trials are small and EEG results mixed. Longer sessions tend to show larger effects.`]},
+  {label:'Sleep Descent',sub:'Theta → Delta 2 Hz',keys:[[0,8],[0.35,4.5],[0.8,2],[1,2]],carrier:180,mode:'binaural',end:'fade',
+   desc:`Walks the beat down through theta into delta, the slow rhythm of deep sleep. No closing bell: the sound simply dissolves.`,
+   ev:['Preliminary',`Some small studies report better sleep quality. Sound cannot force delta waves; it sets conditions. Use lying down.`]},
+  {label:'Focus',sub:'Beta 14 → 16 Hz',keys:[[0,10],[0.15,14],[1,16]],carrier:240,mode:'binaural',
+   desc:`Lifts from alpha into low beta (the sensorimotor rhythm range) for alert, steady attention. Works best listened to before a task.`,
+   ev:['Mixed',`Meta-analyses find modest attention effects, strongest when listening precedes the task. Beta-for-memory results conflict.`]},
+  {label:'Gamma 40',sub:'40 Hz · isochronic',keys:[[0,40],[1,40]],carrier:400,mode:'isochronic',
+   desc:`40 Hz drives the auditory steady-state response, the brain's most reliable rhythmic response to sound. Delivered as pulses, because binaural beats are perceived only weakly above ~30 Hz.`,
+   ev:['Established response',`The 40 Hz steady-state response is robust. Claimed cognitive benefits of 40 Hz stimulation remain under active study.`]},
+  {label:'Custom',sub:'Any rate · 1–45 Hz',keys:null,carrier:220,mode:'binaural',
+   desc:`Hold a single beat of your choosing for the whole session.`,
+   ev:['Your experiment',`Use the Journal's before/after calm ratings to see what works for you.`]},
+];
+const DURS=[5,10,15,20,30,45,60];
 const BREATHS=[
-  {label:'Coherence',sub:'5.5s in · 5.5s out',phases:[{name:'inhale',dur:5.5},{name:'exhale',dur:5.5}],desc:'HRV optimization'},
-  {label:'Box',sub:'4·4·4·4',phases:[{name:'inhale',dur:4},{name:'hold',dur:4},{name:'exhale',dur:4},{name:'hold',dur:4}],desc:'Calm focus'},
-  {label:'4-7-8',sub:'Inhale 4 · Hold 7 · Exhale 8',phases:[{name:'inhale',dur:4},{name:'hold',dur:7},{name:'exhale',dur:8}],desc:'Deep relaxation'}
+  {label:'Resonance',sub:'5.5 in · 5.5 out',phases:[['inhale',5.5],['exhale',5.5]]},
+  {label:'Calm',sub:'4 in · 6 out',phases:[['inhale',4],['exhale',6]]},
+  {label:'Box',sub:'4 · 4 · 4 · 4',phases:[['inhale',4],['hold',4],['exhale',4],['rest',4]]},
+  {label:'4-7-8',sub:'in 4 · hold 7 · out 8',phases:[['inhale',4],['hold',7],['exhale',8]]},
+  {label:'Free',sub:'no guide',phases:null},
 ];
-const BINAURALS=[
-  {label:'Theta',sub:'6 Hz · Meditation',freq:6,base:180},
-  {label:'Alpha',sub:'10 Hz · Calm',freq:10,base:200},
-  {label:'Gamma',sub:'40 Hz · Clarity',freq:40,base:220},
-  {label:'None',sub:'Ambient only',freq:0,base:0}
+const MODES=[
+  {id:'binaural',label:'Binaural',sub:'headphones'},
+  {id:'isochronic',label:'Isochronic',sub:'speakers ok'},
+  {id:'both',label:'Both',sub:'layered'},
+];
+const NOISES=[
+  {id:'none',label:'Silence',sub:'beat + drone'},
+  {id:'pink',label:'Pink',sub:'soft rain'},
+  {id:'brown',label:'Brown',sub:'deep rumble'},
+  {id:'ocean',label:'Ocean',sub:'breathes with you'},
 ];
 
-let cfg={dur:1,breath:0,bin:0}; // defaults: 5min, coherence, theta
+const GUIDES=[
+  {id:'tones',label:'Tones',sub:'soft cue each breath'},
+  {id:'voice',label:'Voice',sub:'spoken intro + cues'},
+  {id:'silent',label:'Silent',sub:'visual only'},
+];
+const BLINDS=[{id:false,label:'Off'},{id:true,label:'On',sub:'half are controls'}];
+const INTROS={
+  default:`Settle in, and let your eyes close. Breathe in as the tone rises, and out as it falls. There is nothing to do but listen.`,
+  sleep:`Lie back, and let your eyes close. Follow the tones with your breath for a while, then let them go. You can drift.`,
+  focus:`Sit tall, and soften your gaze. Breathe with the tones, and let your attention gather.`,
+};
+const OUTRO=`Let your breath find its own rhythm again. When you are ready, open your eyes.`;
+const INTENTIONS=['Release tension','Find clarity','Deepen presence','Process emotion','Cultivate stillness','Restore energy','Sleep well','Focus'];
+let pickedIntention=-1,sessionIntention='';
 
-// ─── STATE ───────────────────────────────────────────────────────
-let glT=0,sessionActive=false,sessionStart=0,sessionDur=300;
-let breathT=0,breathPhaseIdx=0,breathProgress=0; // 0-1 within current phase
-let sphereScale=1,targetScale=1,glowIntensity=0.5;
-let completeCycles=0;
-let constraints={lambda:0.68,gamma:0.68,theta:0.68,mirror:0.31,variance:0,regime:'Warming'};
-let mirrorSamples=[];
-const MAX_MIRROR_SAMPLES=360;
+let cfg=Object.assign({journey:1,dur:2,breath:0,mode:'binaural',noise:'ocean',customHz:8,guide:'tones',blind:false},store.get('spheres.cfg',{}));
+cfg.journey=clamp(cfg.journey|0,0,JOURNEYS.length-1);cfg.dur=clamp(cfg.dur|0,0,DURS.length-1);cfg.breath=clamp(cfg.breath|0,0,BREATHS.length-1);
+let mix=Object.assign({master:0.8,beat:0.6,drone:0.5,noise:0.35,guide:0.6,space:0.45},store.get('spheres.mix',{}));
+let preCalm=0;
+const saveCfg=()=>store.set('spheres.cfg',cfg);
+
+function journeyKeys(j=JOURNEYS[cfg.journey]){return j.keys||[[0,cfg.customHz],[1,cfg.customHz]]}
+function beatAt(p,keys=journeyKeys()){
+  p=clamp(p,0,1);
+  for(let i=0;i<keys.length-1;i++){
+    const a=keys[i],b=keys[i+1];
+    if(p<=b[0]){const t=(p-a[0])/((b[0]-a[0])||1),s=t*t*(3-2*t);return Math.exp(lerp(Math.log(a[1]),Math.log(b[1]),s));}
+  }
+  return keys[keys.length-1][1];
+}
+
+// ─── BREATH (pure function of elapsed time — never drifts) ──────
+function breathAt(t){
+  const b=BREATHS[cfg.breath];
+  if(!b.phases){const p=(t%12)/12;return{name:'free',p,level:0.5-0.5*Math.cos(p*TAU),cycles:Math.floor(t/12)};}
+  const total=b.phases.reduce((a,x)=>a+x[1],0);
+  const cycles=Math.floor(t/total);let r=t-cycles*total;
+  for(const [name,d] of b.phases){
+    if(r<d){
+      const p=r/d;
+      const level=name==='inhale'?ease(p):name==='exhale'?1-ease(p):name==='hold'?1:0;
+      return{name,p,level,cycles,remain:d-r};
+    }
+    r-=d;
+  }
+  return{name:'inhale',p:0,level:0,cycles};
+}
 
 // ─── THREE.JS ────────────────────────────────────────────────────
-let scene,cam,ren,pts,ptsMat;
-let rtFull,rtBright,rtBlurH,rtBlurV,rtBloomWide,postCam,postScene,postQuad;
-let blurMat,brightMat,composeMat;
-const N_PTS=24000;
+let scene,cam,ren,pts,ptsMat,stars;
+let rtFull,rtBright,rtBlurH,rtBlurV,rtBloomWide,postCam,postScene,postQuad,blurMat,brightMat,composeMat;
+const N_PTS=innerWidth<700?14000:26000;
+const DPR=Math.min(devicePixelRatio||1,2);
+let renderPR=Math.min(DPR,1.5); // WebGL pixel ratio; lowered automatically if frames run slow
 
 function initGL(){
-  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x010208,0.0008);
-  cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,1200);
-  cam.position.set(0,0,380);
-  ren=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,alpha:false});
-  ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
-  ren.setClearColor(0x010208);
-
-  buildParticles();buildBloom();
-
+  scene=new THREE.Scene();
+  cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,2000);
+  cam.position.set(0,0,420);
+  ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,alpha:false,powerPreference:'high-performance'});
+  ren.setPixelRatio(renderPR);ren.setSize(innerWidth,innerHeight);ren.setClearColor(0x010208);
+  buildParticles();buildStars();buildBloom();
   addEventListener('resize',()=>{
-    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
-    ren.setSize(innerWidth,innerHeight);
-    const w=innerWidth*Math.min(devicePixelRatio,2),h=innerHeight*Math.min(devicePixelRatio,2);
+    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);
+    const w=innerWidth*renderPR,h=innerHeight*renderPR;
     rtFull.setSize(w,h);rtBright.setSize(w>>2,h>>2);rtBlurH.setSize(w>>2,h>>2);rtBlurV.setSize(w>>3,h>>3);rtBloomWide.setSize(w>>3,h>>3);
     sizeHUD();
   });
 }
 
 function buildParticles(){
-  const pos=new Float32Array(N_PTS*3),col=new Float32Array(N_PTS*3),sz=new Float32Array(N_PTS);
+  const pos=new Float32Array(N_PTS*3),col=new Float32Array(N_PTS*3),sz=new Float32Array(N_PTS),seed=new Float32Array(N_PTS);
   for(let i=0;i<N_PTS;i++){
-    // Fibonacci sphere distribution
-    const y=1-(i/(N_PTS-1))*2;
-    const r=Math.sqrt(1-y*y);
-    const th=TAU*i/PHI;
-    const R=80+Math.random()*12; // base radius with variance
-    pos[i*3]=Math.cos(th)*r*R;
-    pos[i*3+1]=y*R;
-    pos[i*3+2]=Math.sin(th)*r*R;
-    // Warm gold/amber palette
-    const h=0.08+Math.random()*0.06;
-    const s=0.5+Math.random()*0.3;
-    const l=0.5+Math.random()*0.3;
-    const c=new THREE.Color().setHSL(h,s,l);
+    const y=1-(i/(N_PTS-1))*2,r=Math.sqrt(1-y*y),th=TAU*i/PHI;
+    const R=80+Math.pow(Math.random(),2)*14;
+    pos[i*3]=Math.cos(th)*r*R;pos[i*3+1]=y*R;pos[i*3+2]=Math.sin(th)*r*R;
+    const c=new THREE.Color().setHSL(0.08+Math.random()*0.07,0.45+Math.random()*0.3,0.5+Math.random()*0.3);
     col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
-    sz[i]=1.5+Math.random()*3;
+    sz[i]=1.3+Math.random()*2.8;seed[i]=Math.random();
   }
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   geo.setAttribute('size',new THREE.BufferAttribute(sz,1));
-
+  geo.setAttribute('seed',new THREE.BufferAttribute(seed,1));
   ptsMat=new THREE.ShaderMaterial({
-    uniforms:{uScale:{value:1.0},uGlow:{value:0.5},uDPR:{value:Math.min(devicePixelRatio,2)}},
+    uniforms:{
+      uScale:{value:1},uGlow:{value:0.6},uDPR:{value:renderPR},uPhase:{value:0},uK:{value:10},uWarp:{value:1},uTime:{value:0},uAmp:{value:reduceMotion?0.35:1},
+      uW:{value:new THREE.Vector4(0,0,1,0)},uWG:{value:0},uBand:{value:new THREE.Vector3(0.3,0.8,0.8)},uBreath:{value:0.5}
+    },
+    // Frequency is shown as SPACE, not speed: the sphere carries one wave ring per
+    // Hz of the beat (uK), and the rings drift slowly (uPhase advances at ~0.07–0.26 Hz).
+    // Nothing on screen oscillates fast, so there is no vibration and no flicker.
     vertexShader:`
-      attribute float size;varying vec3 vC;uniform float uScale;uniform float uDPR;
+      attribute float size;attribute float seed;
+      uniform float uScale,uDPR,uPhase,uTime,uAmp,uWG,uBreath,uK,uWarp;uniform vec4 uW;uniform vec3 uBand;
+      varying vec3 vC;varying float vL;
       void main(){
-        vC=color;
-        vec3 p=position*uScale;
+        vec3 dir=normalize(position);float R=length(position);
+        float lat=acos(clamp(dir.y,-1.0,1.0));float lon=atan(dir.z,dir.x);
+        float warp=(0.10*sin(2.0*lon+uTime*0.07)+0.06*sin(3.0*lon-uTime*0.05))*uWarp; // heart coherence smooths the rings
+        float wv=sin(uPhase-2.0*uK*(lat+warp));
+        float amp=0.055*inversesqrt(max(uK,1.0)*0.5)*uAmp;
+        vec3 p=dir*R*uScale*(1.0+wv*amp);
+        p+=vec3(sin(uTime*0.31+seed*40.0),cos(uTime*0.27+seed*31.0),sin(uTime*0.23+seed*23.0))*(1.0+uBreath*0.8);
+        float shimmer=sin(uTime*1.1+seed*50.2655)*0.18*uWG;
+        vL=1.0+wv*0.32*uAmp+shimmer;
+        vec3 c=mix(color,uBand,0.74);
+        c=mix(c,c*vec3(0.85,0.95,1.18),clamp(-dir.x,0.0,1.0)*0.35);
+        c=mix(c,c*vec3(1.15,1.0,0.86),clamp(dir.x,0.0,1.0)*0.35);
+        vC=c;
         vec4 mv=modelViewMatrix*vec4(p,1.0);
         gl_PointSize=size*uDPR*(300.0/-mv.z);
         gl_Position=projectionMatrix*mv;
       }`,
     fragmentShader:`
-      varying vec3 vC;uniform float uGlow;
+      varying vec3 vC;varying float vL;uniform float uGlow;
       void main(){
-        float d=length(gl_PointCoord-0.5);
-        if(d>0.5)discard;
-        float core=smoothstep(0.5,0.0,d);
-        float glow=exp(-d*d*6.0)*0.5;
-        gl_FragColor=vec4(vC*(core+glow*0.7),(core*0.55+glow*0.35)*uGlow);
+        float d=length(gl_PointCoord-0.5);if(d>0.5)discard;
+        float core=smoothstep(0.5,0.0,d);float glow=exp(-d*d*6.0)*0.5;
+        gl_FragColor=vec4(vC*(core+glow*0.7)*max(vL,0.2),(core*0.55+glow*0.35)*uGlow);
       }`,
     transparent:true,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false
   });
-  pts=new THREE.Points(geo,ptsMat);
-  scene.add(pts);
+  pts=new THREE.Points(geo,ptsMat);scene.add(pts);
+}
+
+function buildStars(){
+  const n=1800,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const u=Math.random()*2-1,a=Math.random()*TAU,r=500+Math.random()*700,s=Math.sqrt(1-u*u);
+    pos[i*3]=Math.cos(a)*s*r;pos[i*3+1]=u*r;pos[i*3+2]=Math.sin(a)*s*r;
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  stars=new THREE.Points(g,new THREE.PointsMaterial({color:0x5a5878,size:1.1*DPR,sizeAttenuation:false,transparent:true,opacity:0.55,depthWrite:false}));
+  scene.add(stars);
 }
 
 function buildBloom(){
-  const w=innerWidth*Math.min(devicePixelRatio,2),h=innerHeight*Math.min(devicePixelRatio,2);
-  rtFull=new THREE.WebGLRenderTarget(w,h);
-  rtBright=new THREE.WebGLRenderTarget(w>>2,h>>2);
-  rtBlurH=new THREE.WebGLRenderTarget(w>>2,h>>2);
-  rtBlurV=new THREE.WebGLRenderTarget(w>>3,h>>3);
-  rtBloomWide=new THREE.WebGLRenderTarget(w>>3,h>>3);
-  postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-  postScene=new THREE.Scene();
-
-  brightMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},threshold:{value:0.2}},
-    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
-    fragmentShader:'uniform sampler2D tDiffuse;uniform float threshold;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float br=dot(c.rgb,vec3(0.2126,0.7152,0.0722));gl_FragColor=br>threshold?c:vec4(0.);}'
-  });
-  blurMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},resolution:{value:new THREE.Vector2()},direction:{value:new THREE.Vector2(1,0)}},
-    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+  const w=innerWidth*renderPR,h=innerHeight*renderPR;
+  rtFull=new THREE.WebGLRenderTarget(w,h);rtBright=new THREE.WebGLRenderTarget(w>>2,h>>2);
+  rtBlurH=new THREE.WebGLRenderTarget(w>>2,h>>2);rtBlurV=new THREE.WebGLRenderTarget(w>>3,h>>3);rtBloomWide=new THREE.WebGLRenderTarget(w>>3,h>>3);
+  postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);postScene=new THREE.Scene();
+  const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}';
+  brightMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},threshold:{value:0.18}},vertexShader:vs,
+    fragmentShader:'uniform sampler2D tDiffuse;uniform float threshold;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);float br=dot(c.rgb,vec3(0.2126,0.7152,0.0722));gl_FragColor=c*smoothstep(threshold,threshold+0.15,br);}'});
+  blurMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},resolution:{value:new THREE.Vector2()},direction:{value:new THREE.Vector2(1,0)}},vertexShader:vs,
     fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 resolution;uniform vec2 direction;varying vec2 vUv;
-      void main(){vec2 px=direction/resolution;vec4 c=vec4(0.);float w[5];w[0]=0.227;w[1]=0.194;w[2]=0.122;w[3]=0.054;w[4]=0.016;
-      c+=texture2D(tDiffuse,vUv)*w[0];for(int i=1;i<5;i++){c+=texture2D(tDiffuse,vUv+px*float(i))*w[i];c+=texture2D(tDiffuse,vUv-px*float(i))*w[i];}gl_FragColor=c;}`
-  });
-  composeMat=new THREE.ShaderMaterial({uniforms:{tScene:{value:null},tBloomA:{value:null},tBloomB:{value:null},bloomStr:{value:1.2}},
-    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+      void main(){vec2 px=direction/resolution;float w[5];w[0]=0.227;w[1]=0.194;w[2]=0.122;w[3]=0.054;w[4]=0.016;
+      vec4 c=texture2D(tDiffuse,vUv)*w[0];for(int i=1;i<5;i++){c+=texture2D(tDiffuse,vUv+px*float(i))*w[i];c+=texture2D(tDiffuse,vUv-px*float(i))*w[i];}gl_FragColor=c;}`});
+  composeMat=new THREE.ShaderMaterial({uniforms:{tScene:{value:null},tBloomA:{value:null},tBloomB:{value:null},bloomStr:{value:1.2}},vertexShader:vs,
     fragmentShader:`uniform sampler2D tScene,tBloomA,tBloomB;uniform float bloomStr;varying vec2 vUv;
-      void main(){vec4 s=texture2D(tScene,vUv);vec4 bA=texture2D(tBloomA,vUv);vec4 bB=texture2D(tBloomB,vUv);gl_FragColor=s+(bA*0.6+bB*0.8)*bloomStr;}`
-  });
-  postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),composeMat);
-  postScene.add(postQuad);
+      void main(){vec4 s=texture2D(tScene,vUv);vec4 b=texture2D(tBloomA,vUv)*0.6+texture2D(tBloomB,vUv)*0.85;
+      vec3 col=s.rgb+b.rgb*bloomStr;float v=smoothstep(1.25,0.35,length(vUv-0.5)*1.6);col*=mix(0.55,1.0,v);
+      gl_FragColor=vec4(col,1.0);}`});
+  postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),composeMat);postScene.add(postQuad);
 }
 
-function renderBloom(){
+function pass(mat,target){postQuad.material=mat;ren.setRenderTarget(target);ren.clear();ren.render(postScene,postCam);}
+function renderBloom(str){
   ren.setRenderTarget(rtFull);ren.clear();ren.render(scene,cam);
-
-  postQuad.material=brightMat;brightMat.uniforms.tDiffuse.value=rtFull.texture;
-  ren.setRenderTarget(rtBright);ren.clear();ren.render(postScene,postCam);
-
-  postQuad.material=blurMat;blurMat.uniforms.tDiffuse.value=rtBright.texture;
-  blurMat.uniforms.direction.value.set(1,0);
-  blurMat.uniforms.resolution.value.set(rtBlurH.width,rtBlurH.height);
-  ren.setRenderTarget(rtBlurH);ren.clear();ren.render(postScene,postCam);
-
-  blurMat.uniforms.tDiffuse.value=rtBlurH.texture;blurMat.uniforms.direction.value.set(0,1);
-  ren.setRenderTarget(rtBlurV);ren.clear();ren.render(postScene,postCam);
-
-  // Wide bloom second pass
-  blurMat.uniforms.tDiffuse.value=rtBlurV.texture;blurMat.uniforms.direction.value.set(1,0);
-  blurMat.uniforms.resolution.value.set(rtBlurV.width,rtBlurV.height);
-  ren.setRenderTarget(rtBloomWide);ren.clear();ren.render(postScene,postCam);
-
-  postQuad.material=composeMat;
-  composeMat.uniforms.tScene.value=rtFull.texture;
-  composeMat.uniforms.tBloomA.value=rtBlurH.texture;
-  composeMat.uniforms.tBloomB.value=rtBloomWide.texture;
-  composeMat.uniforms.bloomStr.value=0.8+glowIntensity*0.6;
-  ren.setRenderTarget(null);ren.clear();ren.render(postScene,postCam);
+  brightMat.uniforms.tDiffuse.value=rtFull.texture;pass(brightMat,rtBright);
+  blurMat.uniforms.tDiffuse.value=rtBright.texture;blurMat.uniforms.direction.value.set(1,0);blurMat.uniforms.resolution.value.set(rtBlurH.width,rtBlurH.height);pass(blurMat,rtBlurH);
+  blurMat.uniforms.tDiffuse.value=rtBlurH.texture;blurMat.uniforms.direction.value.set(0,1);pass(blurMat,rtBlurV);
+  blurMat.uniforms.tDiffuse.value=rtBlurV.texture;blurMat.uniforms.direction.value.set(1,0);blurMat.uniforms.resolution.value.set(rtBlurV.width,rtBlurV.height);pass(blurMat,rtBloomWide);
+  composeMat.uniforms.tScene.value=rtFull.texture;composeMat.uniforms.tBloomA.value=rtBlurH.texture;composeMat.uniforms.tBloomB.value=rtBloomWide.texture;
+  composeMat.uniforms.bloomStr.value=str;pass(composeMat,null);
 }
 
-// ─── AUDIO: BINAURAL + AMBIENT ───────────────────────────────────
-let actx,binL,binR,panL,panR,binGainL,binGainR;
-let ambOscs=[],ambGains=[],masterGain;
-let breathGain; // subtle breath-linked oscillator
-
-function initAudio(){
-  actx=new(window.AudioContext||window.webkitAudioContext)();
-
-  masterGain=actx.createGain();masterGain.gain.value=0;masterGain.connect(actx.destination);
-
-  // ─── BINAURAL BEAT LAYER ───
-  const bin=BINAURALS[cfg.bin];
-  if(bin.freq>0){
-    binL=actx.createOscillator();binR=actx.createOscillator();
-    binL.type='sine';binR.type='sine';
-    binL.frequency.value=bin.base;
-    binR.frequency.value=bin.base+bin.freq;
-
-    // Stereo separation via channel merger
-    const merger=actx.createChannelMerger(2);
-    binGainL=actx.createGain();binGainR=actx.createGain();
-    binGainL.gain.value=0.12;binGainR.gain.value=0.12;
-
-    binL.connect(binGainL);binR.connect(binGainR);
-    binGainL.connect(merger,0,0); // left channel
-    binGainR.connect(merger,0,1); // right channel
-    merger.connect(masterGain);
-
-    binL.start();binR.start();
+// ─── HEART DSP: camera brightness → beats → HRV ─────────────────
+// Pure signal processing, no DOM. Fed one brightness sample per video frame.
+class HeartDSP{
+  constructor(){this.reset()}
+  reset(){
+    this.s=[];this.ibis=[];this.lastPeak=null;this.base=null;this.f1=0;this.f2=0;this.lastT=null;this.rejects=0;
   }
+  // t: seconds, v: mean channel brightness. Returns true when a beat is detected.
+  push(t,v){
+    const dt=this.lastT==null?1/30:Math.min(0.2,Math.max(0.005,t-this.lastT));this.lastT=t;
+    if(this.base===null)this.base=v;
+    this.base+=(v-this.base)*(1-Math.exp(-dt/0.8));          // remove slow drift (high-pass ~0.2 Hz)
+    const a=1-Math.exp(-dt*2*Math.PI*3.2);                    // two-pole low-pass ~3 Hz
+    this.f1+=((v-this.base)-this.f1)*a;this.f2+=(this.f1-this.f2)*a;
+    const x=-this.f2;                                          // more blood = darker frame, so invert: peaks = pulses
+    const s=this.s;s.push({t,x});
+    while(s.length&&t-s[0].t>8)s.shift();
+    const n=s.length;if(n<20)return false;
+    let lo=Infinity,hi=-Infinity;                              // adaptive threshold from the last ~2 s
+    for(let i=n-1;i>=0&&t-s[i].t<2.2;i--){if(s[i].x<lo)lo=s[i].x;if(s[i].x>hi)hi=s[i].x;}
+    const a0=s[n-3].x,a1=s[n-2].x,a2=s[n-1].x;
+    if(!(a1>a0&&a1>=a2&&a1>lo+(hi-lo)*0.55))return false;
+    const den=a0-2*a1+a2,off=den!==0?0.5*(a0-a2)/den:0;       // parabolic refinement of the peak time
+    const tp=s[n-2].t+Math.max(-0.5,Math.min(0.5,off))*(s[n-1].t-s[n-2].t);
+    if(this.lastPeak!==null&&tp-this.lastPeak<0.33)return false;  // refractory (max 180 bpm)
+    let beat=false;
+    if(this.lastPeak!==null){
+      const ibi=(tp-this.lastPeak)*1000;
+      const recent=this.ibis.slice(-5).map(b=>b.ibi);
+      const med=recent.length>=3?median(recent):null;
+      const ok=ibi>=330&&ibi<=1500&&(med==null||Math.abs(ibi-med)/med<0.3||this.rejects>=3);
+      if(ok){this.ibis.push({t:tp,ibi});this.rejects=0;beat=true;}else this.rejects++;
+      while(this.ibis.length&&tp-this.ibis[0].t>120)this.ibis.shift();
+    }
+    this.lastPeak=tp;
+    return beat;
+  }
+  hr(){const r=this.ibis.slice(-8).map(b=>b.ibi);return r.length>=3?60000/median(r):null}
+  rmssd(){
+    const r=this.ibis.slice(-31).map(b=>b.ibi);if(r.length<10)return null;
+    let s=0;for(let i=1;i<r.length;i++)s+=(r[i]-r[i-1])**2;return Math.sqrt(s/(r.length-1));
+  }
+  // HRV coherence: share of heart-rhythm power concentrated in one slow peak (0.04–0.26 Hz),
+  // the signature of breathing-paced heart rhythm (resonance). Needs ~30 s of clean beats.
+  coherence(){
+    const b=this.ibis;if(b.length<20)return null;
+    const tEnd=b[b.length-1].t,tStart=Math.max(b[0].t,tEnd-64);
+    if(tEnd-tStart<30)return null;
+    const fs=4,N=256,y=new Float64Array(N),m=Math.floor((tEnd-tStart)*fs);
+    let j=0;
+    for(let i=0;i<m;i++){
+      const tt=tStart+i/fs;
+      while(j<b.length-2&&b[j+1].t<tt)j++;
+      const p=b[j],q=b[j+1],u=Math.max(0,Math.min(1,(tt-p.t)/((q.t-p.t)||1)));
+      y[i]=p.ibi+(q.ibi-p.ibi)*u;
+    }
+    let sx=0,sy=0,sxx=0,sxy=0;for(let i=0;i<m;i++){sx+=i;sy+=y[i];sxx+=i*i;sxy+=i*y[i];}
+    const sl=(m*sxy-sx*sy)/((m*sxx-sx*sx)||1),ic=(sy-sl*sx)/m;
+    for(let i=0;i<m;i++)y[i]=(y[i]-(ic+sl*i))*(0.5-0.5*Math.cos(2*Math.PI*i/(m-1)));
+    const df=fs/N,P=[];
+    for(let k=0;k<=26;k++){let re=0,im=0;for(let i=0;i<m;i++){const w=2*Math.PI*k*i/N;re+=y[i]*Math.cos(w);im-=y[i]*Math.sin(w);}P.push(re*re+im*im);}
+    const kLo=Math.ceil(0.04/df),kHi=Math.floor(0.26/df);
+    let kp=kLo;for(let k=kLo;k<=kHi;k++)if(P[k]>P[kp])kp=k;
+    const peak=P[kp-1]+P[kp]+P[kp+1];
+    let total=0;for(let k=1;k<=Math.floor(0.4/df);k++)total+=P[k];
+    return{ratio:peak/Math.max(total-peak,1e-9),peakHz:kp*df};
+  }
+}
+function median(a){const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+const cohWord=r=>r<1?'low':r<3?'medium':'high';
+const cohNorm=r=>clamp(Math.log(1+r)/Math.log(1+6),0,1); // 0 incoherent … 1 strongly coherent
 
-  // ─── AMBIENT DRONE LAYER ───
-  // Harmonic series: fundamental + octave + fifth + major third
-  const fund=55; // A1
-  const harmonics=[
-    {f:fund,     vol:0.08, type:'sine'},
-    {f:fund*2,   vol:0.05, type:'sine'},
-    {f:fund*3,   vol:0.025,type:'sine'},
-    {f:fund*1.5, vol:0.035,type:'sine'},
-    {f:fund*5/4, vol:0.02, type:'sine'},
-  ];
-  harmonics.forEach(h=>{
-    const osc=actx.createOscillator();
-    const gain=actx.createGain();
-    osc.type=h.type;osc.frequency.value=h.f;
-    gain.gain.value=h.vol;
-    osc.connect(gain);gain.connect(masterGain);
-    osc.start();
-    ambOscs.push(osc);ambGains.push(gain);
+// ─── HEART SENSOR (camera) ───────────────────────────────────────
+const heart={state:'off',msg:'',dsp:new HeartDSP(),stream:null,track:null,video:null,cx:null,torch:false,chan:0,
+  bpm:null,coh:null,rmssd:null,lastBeatT:0,lastCohT:0,pulse:0,wave:[],hrLog:[],cohLog:[]};
+
+async function heartToggle(){
+  if(heart.state!=='off'&&heart.state!=='error'){heartDisconnect();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    heartSet('error','The camera is not available here. Open SPHERES over https (or localhost) in a current browser.');return;}
+  heartSet('starting','Starting camera…');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}}});
+    heart.stream=stream;heart.track=stream.getVideoTracks()[0];heart.torch=false;
+    try{const caps=heart.track.getCapabilities?heart.track.getCapabilities():{};
+      if(caps.torch){await heart.track.applyConstraints({advanced:[{torch:true}]});heart.torch=true;}}catch(e){}
+    const v=$('heartVideo');v.srcObject=stream;await v.play();heart.video=v;
+    const cv=document.createElement('canvas');cv.width=32;cv.height=24;heart.cx=cv.getContext('2d',{willReadFrequently:true});
+    heart.dsp.reset();heart.wave=[];heart.bpm=null;heart.coh=null;heart.rmssd=null;
+    heartSet('nofinger');
+    const step=()=>{if(!heart.video)return;heartSample();
+      if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(step);else setTimeout(step,33);};
+    step();
+  }catch(e){
+    heartDisconnect();
+    heartSet('error',e&&e.name==='NotAllowedError'?'Camera permission was declined.':'Could not start the camera.');
+  }
+}
+function heartDisconnect(){
+  try{heart.stream&&heart.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(heart.video)heart.video.srcObject=null;
+  heart.stream=heart.track=heart.video=null;heart.bpm=heart.coh=heart.rmssd=null;heart.wave=[];
+  heartSet('off');
+}
+function heartSet(state,msg){heart.state=state;heart.msg=msg||'';updateHeartUI();}
+
+function heartSample(){
+  const v=heart.video;if(!v||!v.videoWidth)return;
+  heart.cx.drawImage(v,0,0,32,24);
+  const d=heart.cx.getImageData(0,0,32,24).data;let r=0,g=0,b=0;
+  for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
+  const n=d.length/4;
+  heartIngest(r/n,g/n,b/n,performance.now()/1000);
+}
+// One averaged camera frame → finger detection, beat detection, metrics.
+function heartIngest(r,g,b,t){
+  const finger=r>50&&r>g*1.4&&r>b*1.4;           // a lit fingertip fills the frame with red
+  if(!finger){if(heart.state!=='nofinger'){heart.dsp.reset();heart.wave=[];heart.bpm=null;heartSet('nofinger');}return;}
+  if(heart.state==='nofinger'){heart.dsp.reset();heart.chan=r>240?1:0;heartSet('searching');} // red saturates under a flash: use green
+  const beat=heart.dsp.push(t,heart.chan?g:r);
+  const s=heart.dsp.s;heart.wave.push({t,x:s.length?s[s.length-1].x:0,beat});
+  while(heart.wave.length&&t-heart.wave[0].t>4)heart.wave.shift();
+  if(beat){heart.pulse=1;heart.lastBeatT=t;}
+  heart.bpm=heart.dsp.hr();
+  if(heart.state==='searching'&&heart.bpm)heartSet('ok');
+  else if(heart.state==='ok'&&t-heart.lastBeatT>3){heart.bpm=null;heartSet('searching');}
+  if(t-heart.lastCohT>1){
+    heart.lastCohT=t;heart.coh=heart.dsp.coherence();heart.rmssd=heart.dsp.rmssd();
+    if(sessionActive&&!paused&&heart.state==='ok'){
+      if(heart.bpm)heart.hrLog.push(heart.bpm);
+      if(heart.coh)heart.cohLog.push(heart.coh.ratio);
+    }
+    updateHeartUI();
+  }
+}
+function heartLine(){
+  if(heart.state==='ok'){
+    const c=heart.coh;
+    return Math.round(heart.bpm)+' bpm'+(c?` · coherence ${c.ratio.toFixed(1)} (${cohWord(c.ratio)})`:' · coherence appears after ~30 s');
+  }
+  return {starting:heart.msg,error:heart.msg,off:'',
+    nofinger:heart.torch?'Cover the rear camera and flash with a fingertip':'Rest a fingertip lightly over the camera, in good light',
+    searching:'Finding your pulse… keep still, press lightly'}[heart.state]||'';
+}
+function updateHeartUI(){
+  const btn=$('heartBtn');if(!btn)return;
+  const on=heart.state!=='off'&&heart.state!=='error';
+  btn.textContent=on?'Disconnect':'Connect heart sensor';btn.classList.toggle('on',on);
+  const st=$('heartStatus');st.textContent=heartLine();st.classList.toggle('ok',heart.state==='ok');
+  $('heartWave').classList.toggle('hidden',!on);
+}
+// Live pulse trace with detected beats marked.
+function drawPulse(c,x,y,w,h,alpha){
+  const W=heart.wave;if(W.length<2)return;
+  const t1=W[W.length-1].t,t0=t1-4;let lo=Infinity,hi=-Infinity;
+  for(const p of W){if(p.x<lo)lo=p.x;if(p.x>hi)hi=p.x;}
+  const sp=(hi-lo)||1;
+  c.globalAlpha=alpha;c.strokeStyle='#F08A9A';c.lineWidth=1.2;c.beginPath();
+  W.forEach((p,i)=>{const px=x+(p.t-t0)/4*w,py=y+h-(p.x-lo)/sp*h;i?c.lineTo(px,py):c.moveTo(px,py);});
+  c.stroke();c.fillStyle='#FFD0D8';
+  for(const p of W)if(p.beat){c.beginPath();c.arc(x+(p.t-t0)/4*w,y+h-(p.x-lo)/sp*h,2.2,0,TAU);c.fill();}
+  c.globalAlpha=1;
+}
+// Heart rate over the last 60 s: with slow breathing it rises and falls with each breath.
+function drawTachogram(c,x,y,w,h,alpha){
+  const b=heart.dsp.ibis;if(b.length<3)return;
+  const t1=b[b.length-1].t,pts=b.filter(p=>t1-p.t<=60).map(p=>({t:p.t,hr:60000/p.ibi}));if(pts.length<3)return;
+  let lo=Math.min(...pts.map(p=>p.hr)),hi=Math.max(...pts.map(p=>p.hr));const pad=Math.max(2,(hi-lo)*0.15);lo-=pad;hi+=pad;
+  c.globalAlpha=alpha;c.strokeStyle='rgba(240,138,154,.85)';c.lineWidth=1.3;c.beginPath();
+  pts.forEach((p,i)=>{const px=x+w-(t1-p.t)/60*w,py=y+h-(p.hr-lo)/(hi-lo)*h;i?c.lineTo(px,py):c.moveTo(px,py);});
+  c.stroke();
+  c.fillStyle='rgba(184,180,175,.4)';c.font='8px DM Mono, monospace';
+  c.fillText(Math.round(hi),x+w+4,y+7);c.fillText(Math.round(lo),x+w+4,y+h);
+  c.globalAlpha=1;
+}
+
+// ─── GUIDANCE: breath tones + optional voice ─────────────────────
+let voiceCache=null;
+function pickVoice(){
+  if(voiceCache)return voiceCache;
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  const pref=['Samantha','Serena','Karen','Moira','Daniel','Google UK English Female','Microsoft Aria','Microsoft Libby','Google US English'];
+  for(const name of pref){const v=vs.find(v=>v.name.includes(name));if(v)return(voiceCache=v);}
+  return(voiceCache=vs.find(v=>/^en/i.test(v.lang))||null);
+}
+function speak(text,{rate=0.82,interrupt=true}={}){
+  if(cfg.guide!=='voice'||!window.speechSynthesis||mix.guide<=0.01)return;
+  if(!interrupt&&speechSynthesis.speaking)return;
+  const u=new SpeechSynthesisUtterance(text);u.rate=rate;u.pitch=0.9;u.volume=clamp(mix.guide*1.3,0,1);
+  const v=pickVoice();if(v)u.voice=v;
+  if(interrupt)speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+// Soft tuned cue: a rising fifth to breathe in, a falling one to breathe out, one quiet note to hold.
+function breathTone(name){
+  if(!A||!A.guideBus)return;
+  const c=A.ctx,t=c.currentTime+0.02,r=A.bellRoot*2;
+  const seq=name==='inhale'?[r,r*1.5]:name==='exhale'?[r*1.5*0.75,r*0.75]:name==='hold'?[r*2]:[];
+  seq.forEach((f,i)=>{
+    const when=t+i*0.22;
+    [[1,1],[2.01,0.18]].forEach(([m,a])=>{
+      const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*m;
+      const pk=(name==='hold'?0.035:0.06)*a;
+      g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(pk,when+0.03);g.gain.exponentialRampToValueAtTime(0.0001,when+1.6);
+      o.connect(g);g.connect(A.guideBus);o.start(when);o.stop(when+1.7);
+    });
   });
-
-  // ─── BREATH-LINKED WARM PAD ───
-  breathGain=actx.createGain();breathGain.gain.value=0;
-  const padOsc1=actx.createOscillator();padOsc1.type='sine';padOsc1.frequency.value=110;
-  const padOsc2=actx.createOscillator();padOsc2.type='sine';padOsc2.frequency.value=165; // fifth
-  const padOsc3=actx.createOscillator();padOsc3.type='sine';padOsc3.frequency.value=220;
-  const padGain1=actx.createGain();padGain1.gain.value=0.04;
-  const padGain2=actx.createGain();padGain2.gain.value=0.025;
-  const padGain3=actx.createGain();padGain3.gain.value=0.015;
-  padOsc1.connect(padGain1);padGain1.connect(breathGain);
-  padOsc2.connect(padGain2);padGain2.connect(breathGain);
-  padOsc3.connect(padGain3);padGain3.connect(breathGain);
-  breathGain.connect(masterGain);
-  padOsc1.start();padOsc2.start();padOsc3.start();
-  ambOscs.push(padOsc1,padOsc2,padOsc3);
-
-  // Fade in master
-  masterGain.gain.linearRampToValueAtTime(1.0,actx.currentTime+4);
+}
+let lastCueKey=null;
+function breathCue(br){
+  if(cfg.guide==='silent'||br.name==='free')return;
+  breathTone(br.name);
+  if(cfg.guide==='voice'&&br.cycles<3)speak({inhale:'Breathe in',exhale:'And out',hold:'Hold',rest:'Rest'}[br.name],{rate:0.85,interrupt:false});
 }
 
-function updateAudio(){
-  if(!actx||!sessionActive)return;
-  const br=BREATHS[cfg.breath];
-  const phase=br.phases[breathPhaseIdx];
-  // Breath pad swells on inhale, dims on exhale
-  if(breathGain){
-    const target=phase.name==='inhale'?0.06+breathProgress*0.08:
-                  phase.name==='hold'?0.1:
-                  0.08*(1-breathProgress);
-    breathGain.gain.linearRampToValueAtTime(target,actx.currentTime+0.1);
-  }
-  // Subtle binaural volume modulation with breath
-  if(binGainL){
-    const bVol=0.07+constraints.gamma*0.08+Math.sin(breathProgress*Math.PI)*0.035;
-    binGainL.gain.linearRampToValueAtTime(bVol,actx.currentTime+0.1);
-    binGainR.gain.linearRampToValueAtTime(bVol,actx.currentTime+0.1);
-  }
-  ambGains.forEach((gain,i)=>{
-    const base=[0.08,0.05,0.025,0.035,0.02][i]||0.02;
-    const shimmer=1+Math.sin(glT*(0.55+i*0.08)+i)*0.08;
-    gain.gain.linearRampToValueAtTime(base*(0.55+constraints.theta*0.75)*shimmer,actx.currentTime+0.2);
-  });
-}
+// ─── AUDIO ENGINE ────────────────────────────────────────────────
+let A=null,sessionControl=false;
 
-function fadeOutAudio(dur){
-  if(!actx)return;
-  masterGain.gain.linearRampToValueAtTime(0,actx.currentTime+dur);
-  setTimeout(()=>{
-    ambOscs.forEach(o=>{try{o.stop()}catch(e){}});
-    if(binL){try{binL.stop()}catch(e){}}
-    if(binR){try{binR.stop()}catch(e){}}
-    actx.close();actx=null;
-  },(dur+0.5)*1000);
-}
-
-// ─── BREATHING ENGINE ────────────────────────────────────────────
-function updateBreathing(dt){
-  if(!sessionActive)return;
-  const br=BREATHS[cfg.breath];
-  const phase=br.phases[breathPhaseIdx];
-  breathT+=dt;
-  breathProgress=clamp(breathT/phase.dur,0,1);
-
-  if(breathT>=phase.dur){
-    breathT-=phase.dur;
-    breathPhaseIdx=(breathPhaseIdx+1)%br.phases.length;
-    if(breathPhaseIdx===0)completeCycles++;
-    breathProgress=0;
-  }
-
-  // Sphere scale targets
-  const p=br.phases[breathPhaseIdx];
-  if(p.name==='inhale'){
-    targetScale=lerp(0.85,1.15,easeInOutSine(breathProgress));
-  }else if(p.name==='exhale'){
-    targetScale=lerp(1.15,0.85,easeInOutSine(breathProgress));
-  }else{ // hold
-    targetScale=targetScale; // maintain
-    // Subtle shimmer during hold
-    targetScale+=Math.sin(glT*3)*0.012;
-  }
-
-  // UI
-  const phaseEl=document.getElementById('breathPhase');
-  phaseEl.textContent=p.name==='hold'?'HOLD':p.name==='inhale'?'BREATHE IN':'BREATHE OUT';
-  phaseEl.className='show '+p.name;
-}
-
-function breathCycleProgress(){
-  const br=BREATHS[cfg.breath];
-  let elapsed=0;
-  for(let i=0;i<breathPhaseIdx;i++)elapsed+=br.phases[i].dur;
-  elapsed+=breathT;
-  const total=br.phases.reduce((a,p)=>a+p.dur,0);
-  return elapsed/total;
-}
-
-function mirrorFromTriad(lambda,gamma,theta){
-  const mean=(lambda+gamma+theta)/3;
-  const spread=Math.sqrt(((lambda-mean)**2+(gamma-mean)**2+(theta-mean)**2)/3);
-  const balance=clamp(1-(spread/(mean||1))*1.7,0,1);
-  return clamp(lambda*gamma*theta*balance,0,1);
-}
-
-function varianceOf(values){
-  if(values.length<24)return 0;
-  const mean=values.reduce((a,b)=>a+b,0)/values.length;
-  return values.reduce((a,b)=>a+(b-mean)*(b-mean),0)/values.length;
-}
-
-function classifyRegime(mirror,variance){
-  if(variance<0.001)return 'Frozen Basin';
-  if(variance>0.015)return 'Chaotic Oscillation';
-  if(mirror>0.28&&variance>=0.003&&variance<=0.008)return 'Breathing Ice';
-  if(mirror<0.14)return 'Mirror Thinning';
-  return 'Transitional';
-}
-
-function updateConstraints(dt){
-  const cycle=breathCycleProgress();
-  const breathWave=(1-Math.cos(cycle*TAU))/2;
-  const elapsed=clamp((Date.now()-sessionStart)/1000/sessionDur,0,1);
-  const settle=easeInOutSine(Math.min(elapsed*4.5,1));
-  const phase=BREATHS[cfg.breath].phases[breathPhaseIdx].name;
-  const bin=BINAURALS[cfg.bin];
-  const breathQuality=[1.0,0.94,1.02][cfg.breath]||0.98;
-  const gammaBias=bin.freq===40?0.13:bin.freq===10?0.08:bin.freq===6?0.03:-0.04;
-  const thetaBias=cfg.breath===2?0.12:cfg.breath===0?0.08:0.04;
-  const lambdaTarget=clamp(0.64+settle*0.18+Math.cos(cycle*TAU-0.55)*0.075+Math.sin(glT*0.61)*0.026,0.12,0.96);
-  const gammaTarget=clamp(0.60+settle*0.17+gammaBias+Math.sin(cycle*TAU+0.8)*0.085+Math.sin(glT*0.9)*0.022,0.1,0.97);
-  const thetaPhase=phase==='exhale'?0.08:phase==='hold'?0.03:0.0;
-  const thetaTarget=clamp(0.61+settle*0.14+thetaBias+thetaPhase+breathWave*0.08+Math.cos(glT*0.43)*0.024,0.1,0.97);
-  constraints.lambda=lerp(constraints.lambda,lambdaTarget,0.035);
-  constraints.gamma=lerp(constraints.gamma,gammaTarget,0.035);
-  constraints.theta=lerp(constraints.theta,thetaTarget*breathQuality,0.035);
-  constraints.mirror=mirrorFromTriad(constraints.lambda,constraints.gamma,constraints.theta);
-  mirrorSamples.push(constraints.mirror);
-  if(mirrorSamples.length>MAX_MIRROR_SAMPLES)mirrorSamples.shift();
-  constraints.variance=varianceOf(mirrorSamples);
-  constraints.regime=classifyRegime(constraints.mirror,constraints.variance);
-  targetScale+=((constraints.mirror-0.28)*0.16)+Math.sin(glT*1.7)*constraints.variance*7;
-  glowIntensity=lerp(glowIntensity,0.42+constraints.mirror*1.45+clamp(constraints.variance,0,0.012)*18,0.025);
-}
-
-function easeInOutSine(t){return -(Math.cos(Math.PI*t)-1)/2}
-
-// ─── HUD ─────────────────────────────────────────────────────────
-function sizeHUD(){
-  const c=document.getElementById('hud'),d=Math.min(devicePixelRatio,2);
-  c.width=innerWidth*d;c.height=innerHeight*d;
-  c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
-}
-
-function drawHUD(){
-  const cv=document.getElementById('hud'),ctx=cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  if(!sessionActive)return;
-  const dpr=Math.min(devicePixelRatio,2);ctx.save();ctx.scale(dpr,dpr);
-  const cW=innerWidth,cH=innerHeight;
-
-  // Breathing ring guide — circular progress around center
-  const cx=cW/2,cy=cH/2;
-  const ringR=Math.min(cW,cH)*0.28;
-  const br=BREATHS[cfg.breath];
-
-  // Calculate total progress through full cycle
-  let elapsed=0;
-  for(let i=0;i<breathPhaseIdx;i++)elapsed+=br.phases[i].dur;
-  elapsed+=breathT;
-  const totalCycle=br.phases.reduce((a,p)=>a+p.dur,0);
-  const cycleProg=elapsed/totalCycle;
-
-  // Outer ring (dim track)
-  ctx.beginPath();ctx.arc(cx,cy,ringR,0,TAU);
-  ctx.strokeStyle='rgba(255,255,255,.015)';ctx.lineWidth=1.5;ctx.stroke();
-
-  // Progress arc
-  const startAngle=-Math.PI/2;
-  ctx.beginPath();ctx.arc(cx,cy,ringR,startAngle,startAngle+cycleProg*TAU);
-  const phase=br.phases[breathPhaseIdx];
-  const arcColor=phase.name==='inhale'?'rgba(0,229,255,.12)':
-                  phase.name==='hold'?'rgba(179,136,255,.10)':'rgba(255,215,64,.10)';
-  ctx.strokeStyle=arcColor;ctx.lineWidth=2;ctx.stroke();
-
-  // Dot at progress position
-  const dotAngle=startAngle+cycleProg*TAU;
-  const dotX=cx+Math.cos(dotAngle)*ringR,dotY=cy+Math.sin(dotAngle)*ringR;
-  ctx.beginPath();ctx.arc(dotX,dotY,3,0,TAU);
-  ctx.fillStyle=phase.name==='inhale'?'rgba(0,229,255,.4)':
-                 phase.name==='hold'?'rgba(179,136,255,.3)':'rgba(255,215,64,.3)';
-  ctx.fill();
-
-  // Phase markers on ring
-  let accum=0;
-  br.phases.forEach((p,i)=>{
-    const a=startAngle+(accum/totalCycle)*TAU;
-    const mx=cx+Math.cos(a)*ringR,my=cy+Math.sin(a)*ringR;
-    ctx.beginPath();ctx.arc(mx,my,1.5,0,TAU);
-    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
-    accum+=p.dur;
-  });
-
-  ctx.restore();
-}
-
-// ─── TICK ────────────────────────────────────────────────────────
-function tick(){
-  const dt=0.016;
-  glT+=dt;
-
-  if(sessionActive){
-    updateBreathing(dt);
-    updateConstraints(dt);
-    updateAudio();
-
-    // Smooth sphere scale
-    sphereScale=lerp(sphereScale,targetScale,0.06);
-    ptsMat.uniforms.uScale.value=sphereScale;
-    const scaleGlow=sphereScale>1?0.7+sphereScale*0.3:0.4+sphereScale*0.2;
-    const matrixGlow=0.36+constraints.mirror*1.3+clamp(constraints.variance,0,0.012)*16;
-    glowIntensity=lerp(glowIntensity,Math.max(scaleGlow,matrixGlow),0.04);
-    ptsMat.uniforms.uGlow.value=0.4+glowIntensity*0.4;
-
-    // Timer
-    const elapsed=Math.min((Date.now()-sessionStart)/1000,sessionDur);
-    const remain=Math.max(0,sessionDur-elapsed);
-    const mm=Math.floor(remain/60),ss=Math.floor(remain%60);
-    document.getElementById('timer').textContent=
-      String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
-
-    // Session end
-    if(elapsed>=sessionDur){
-      completeSession();
+// Synthetic hall impulse response: diffuse stereo noise with a smooth decay that darkens over time.
+function makeIR(ctx,secs){
+  const sr=ctx.sampleRate,len=Math.floor(sr*secs),pre=Math.floor(sr*0.025),buf=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);let lp=0;
+    for(let i=pre;i<len;i++){
+      const t=(i-pre)/(len-pre);
+      const env=Math.pow(1-t,2.6)*Math.min(1,(i-pre)/(sr*0.012));
+      const k=0.55-0.47*t;                 // one-pole low-pass that closes as the tail decays
+      lp+=((Math.random()*2-1)-lp)*k;
+      d[i]=lp*env*0.6;
     }
   }
-
-  // Gentle rotation
-  const rotSpeed=sessionActive?0.008:0.015;
-  if(pts)pts.rotation.y=glT*rotSpeed;
-  if(pts)pts.rotation.x=Math.sin(glT*0.006)*0.04;
-
-  // Camera
-  const camZ=sessionActive?lerp(350,310,glowIntensity):400;
-  cam.position.z=lerp(cam.position.z,camZ,0.008);
-  cam.position.x=Math.sin(glT*0.01)*6;
-  cam.position.y=Math.sin(glT*0.008)*4;
-  cam.lookAt(0,0,0);
-
-  renderBloom();
-  drawHUD();
-  requestAnimationFrame(tick);
+  return buf;
+}
+function makeNoise(ctx,type){
+  const len=ctx.sampleRate*8,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+    for(let i=0;i<len;i++){
+      const w=Math.random()*2-1;
+      if(type==='pink'){
+        b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.96900*b2+w*0.1538520;
+        b3=0.86650*b3+w*0.3104856;b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;
+        d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;
+      }else{last=(last+0.02*w)/1.02;d[i]=last*3.5;}
+    }
+    // crossfade the loop seam
+    const fade=Math.floor(ctx.sampleRate*0.25);
+    for(let i=0;i<fade;i++){const t=i/fade;d[len-fade+i]=d[len-fade+i]*(1-t)+d[i]*t;}
+  }
+  return buf;
 }
 
-// ─── PARTICLE DRIFT ──────────────────────────────────────────────
-// Subtle organic motion in vertex shader would be ideal but we can
-// animate positions for a breathing effect
-let breathAnimFrame=0;
-function animateParticleBreath(){
-  if(!pts||!sessionActive)return;
-  // Already handled by uScale uniform — particles move with the sphere
+function bell(ctx,dest,f0,when,level=0.5){
+  // Singing-bowl model: inharmonic partials, each a detuned pair for the bowl's slow warble.
+  const parts=[[1,1,9],[2.71,0.5,6],[5.15,0.25,4],[8.43,0.12,2.6],[12.4,0.06,1.6]];
+  parts.forEach(([ratio,amp,dec])=>{
+    [0,0.6+ratio*0.25].forEach((det,k)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f0*ratio+det;
+      g.gain.setValueAtTime(0,when);
+      g.gain.linearRampToValueAtTime(level*amp*(k?0.5:1),when+0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001,when+dec);
+      o.connect(g);g.connect(dest);o.start(when);o.stop(when+dec+0.1);
+    });
+  });
 }
 
-// ─── SESSION CONTROL ─────────────────────────────────────────────
-function startSession(){
-  sessionDur=DURATIONS[cfg.dur].sec;
-  sessionStart=Date.now();
-  sessionActive=true;breathT=0;breathPhaseIdx=0;completeCycles=0;
-  mirrorSamples=[];
-  constraints={lambda:0.66,gamma:0.64,theta:0.66,mirror:0.27,variance:0,regime:'Warming'};
+function buildAudio(){
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const j=JOURNEYS[cfg.journey],carrier=j.carrier,f0=sessionControl?0:beatAt(0); // control: identical tone in both ears
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-12;comp.knee.value=14;comp.ratio.value=3;comp.attack.value=0.02;comp.release.value=0.4;
+  comp.connect(ctx.destination);
+  const master=ctx.createGain();master.gain.value=0;master.connect(comp);
+  const bus=v=>{const g=ctx.createGain();g.gain.value=v;g.connect(master);return g};
+  const beatBus=bus(mix.beat),droneBus=bus(mix.drone*0.9),noiseBus=bus(mix.noise),bellBus=bus(0.55),guideBus=bus(mix.guide);
+  const nodes=[];const start=o=>{o.start();nodes.push(o);return o};
+  const osc=(f,type='sine')=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;return o};
+  const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g};
+  const out={ctx,master,beatBus,droneBus,noiseBus,bellBus,guideBus,carrier,nodes,control:sessionControl};
+  // Space: convolution reverb on drone, bells, guide and texture. The beat stays dry,
+  // because reverb would bleed each ear's tone into the other and blur the binaural difference.
+  const verb=ctx.createConvolver();verb.buffer=makeIR(ctx,4.2);
+  const verbIn=gain(1);out.verbOut=gain(mix.space*0.7);
+  verbIn.connect(verb);verb.connect(out.verbOut);out.verbOut.connect(master);
+  droneBus.connect(verbIn);bellBus.connect(verbIn);guideBus.connect(verbIn);
+  const nSend=gain(0.35);noiseBus.connect(nSend);nSend.connect(verbIn);
 
-  document.getElementById('gate').classList.add('gone');
-  initAudio();
+  // Binaural: symmetric around the carrier, hard-panned per ear.
+  if(cfg.mode!=='isochronic'){
+    const merger=ctx.createChannelMerger(2),lvl=cfg.mode==='both'?0.15:0.24;
+    out.oL=start(osc(carrier-f0/2));out.oR=start(osc(carrier+f0/2));
+    const gl=gain(lvl),gr=gain(lvl);
+    out.oL.connect(gl);out.oR.connect(gr);gl.connect(merger,0,0);gr.connect(merger,0,1);merger.connect(beatBus);
+  }
+  // Isochronic: a single tone gated by a shaped LFO at the beat rate.
+  if(cfg.mode!=='binaural'){
+    const tone=start(osc(carrier)),am=gain(0),lvl=gain(cfg.mode==='both'?0.14:0.3);
+    out.lfo=start(osc(f0));
+    const shaper=ctx.createWaveShaper(),curve=new Float32Array(1024);
+    // curve spans LFO input [-1,1]; map to [0,1] then sharpen into a pulse
+    for(let i=0;i<1024;i++){const u=i/1023;curve[i]=Math.pow(u,2.4);}
+    shaper.curve=curve;
+    out.lfo.connect(shaper);shaper.connect(am.gain);
+    tone.connect(am);am.connect(lvl);lvl.connect(beatBus);
+  }
 
-  setTimeout(()=>{
-    document.getElementById('breathPhase').classList.add('show');
-    document.getElementById('timer').classList.add('show');
-    document.getElementById('endBtn').classList.add('show');
-  },1500);
+  // Drone: harmonic series rooted under the carrier, gently chorused and filtered.
+  let root=carrier;while(root>=110)root/=2;
+  const dlp=ctx.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=700;dlp.Q.value=0.4;dlp.connect(droneBus);
+  const dlfo=start(osc(0.031)),dlfoG=gain(260);dlfo.connect(dlfoG);dlfoG.connect(dlp.frequency);
+  [[1,0.10],[2,0.06],[3,0.03],[4,0.016],[6,0.012]].forEach(([h,v],i)=>{
+    [-0.12,0.12].forEach(det=>{const o=start(osc(root*h+det*(i+1)));const g=gain(v*0.6);o.connect(g);g.connect(dlp);});
+  });
+  // Breath pad: an open fifth that swells as you inhale.
+  out.pad=gain(0);out.pad.connect(droneBus);
+  [[root*4,0.035],[root*6,0.022],[root*8,0.012]].forEach(([f,v])=>{const o=start(osc(f,'triangle'));const g=gain(v);o.connect(g);g.connect(out.pad);});
+
+  // Texture
+  if(cfg.noise!=='none'){
+    const src=ctx.createBufferSource();src.buffer=makeNoise(ctx,cfg.noise==='pink'?'pink':'brown');src.loop=true;
+    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=35;
+    out.nlp=ctx.createBiquadFilter();out.nlp.type='lowpass';out.nlp.frequency.value=cfg.noise==='pink'?5200:cfg.noise==='brown'?900:600;
+    out.ngain=gain(cfg.noise==='ocean'?0.5:0.8);
+    src.connect(hp);hp.connect(out.nlp);out.nlp.connect(out.ngain);out.ngain.connect(noiseBus);start(src);
+  }
+  out.bellRoot=(()=>{let r=carrier;while(r>330)r/=2;while(r<165)r*=2;return r})();
+  return out;
 }
 
-function endSession(){
-  completeSession();
+function setBeat(f){
+  if(!A)return;const t=A.ctx.currentTime,c=A.carrier;
+  if(A.control)f=0; // blind-test control: no frequency difference, so no beat
+  if(A.oL){A.oL.frequency.setTargetAtTime(c-f/2,t,0.1);A.oR.frequency.setTargetAtTime(c+f/2,t,0.1);}
+  if(A.lfo)A.lfo.frequency.setTargetAtTime(f,t,0.1);
+}
+function applyMix(){
+  store.set('spheres.mix',mix);if(!A||!sessionActive)return;const t=A.ctx.currentTime;
+  A.beatBus.gain.setTargetAtTime(mix.beat,t,0.15);A.droneBus.gain.setTargetAtTime(mix.drone*0.9,t,0.15);
+  A.noiseBus.gain.setTargetAtTime(mix.noise,t,0.15);A.master.gain.setTargetAtTime(mix.master,t,0.15);
+  A.guideBus.gain.setTargetAtTime(mix.guide,t,0.15);
+  A.verbOut.gain.setTargetAtTime(mix.space*0.7,t,0.15);
+}
+function closeAudio(a,after){
+  setTimeout(()=>{try{a.nodes.forEach(n=>{try{n.stop()}catch(e){}});a.ctx.close()}catch(e){}},after*1000);
+}
+
+// ─── SESSION ─────────────────────────────────────────────────────
+let sessionActive=false,paused=false,sessionDur=600,t0=0,audioTimer=null,wakeLock=null;
+let curBeat=10,curBreath={name:'free',level:0.5,cycles:0},bandTime=[0,0,0,0,0],lastEl=0,currentEntry=null;
+
+const elapsed=()=>A?Math.max(0,A.ctx.currentTime-t0):0;
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+async function startSession(){
+  if(sessionActive)return;
+  sessionDur=DURS[cfg.dur]*60;
+  sessionControl=!!cfg.blind&&cfg.mode==='binaural'&&Math.random()<0.5; // coin flip, revealed only at the end
+  lastCueKey=null;heart.hrLog=[];heart.cohLog=[];
+  sessionIntention=$('intText').value.trim()||(pickedIntention>=0?INTENTIONS[pickedIntention]:'');
+  A=buildAudio();
+  try{await A.ctx.resume()}catch(e){}
+  const now=A.ctx.currentTime;t0=now+0.05;
+  A.master.gain.setValueAtTime(0,now);A.master.gain.linearRampToValueAtTime(mix.master,now+7);
+  bell(A.ctx,A.bellBus,A.bellRoot,now+0.25,0.55);
+  if(cfg.guide==='voice'){
+    const lbl=JOURNEYS[cfg.journey].label,key=lbl==='Sleep Descent'?'sleep':lbl==='Focus'?'focus':'default';
+    const intro=INTROS[key]+(sessionIntention?` Your intention: ${sessionIntention}.`:'');
+    pickVoice();setTimeout(()=>{if(sessionActive&&!paused)speak(intro)},2600);
+  }
+  if(sessionIntention){
+    const el=$('intentionShow');el.innerHTML='<small>INTENTION</small>';el.appendChild(document.createTextNode(sessionIntention));
+    setTimeout(()=>el.classList.add('on'),2200);setTimeout(()=>el.classList.remove('on'),11000);
+  }
+  sessionActive=true;paused=false;bandTime=[0,0,0,0,0];lastEl=0;curBeat=beatAt(0);
+  document.body.classList.add('in-session');document.body.classList.remove('zen');
+  $('gate').classList.add('gone');$('complete').classList.remove('show');
+  $('pauseBtn').textContent='PAUSE';$('pausedVeil').classList.remove('on');
+  audioTimer=setInterval(audioTick,50);audioTick();
+  try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}
+  if('mediaSession' in navigator){try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:JOURNEYS[cfg.journey].label,artist:'SPHERES Meditate'});
+    navigator.mediaSession.setActionHandler('pause',togglePause);navigator.mediaSession.setActionHandler('play',togglePause);
+  }catch(e){}}
+  poke();
+}
+
+function audioTick(){
+  if(!sessionActive||paused||!A)return;
+  const el=elapsed(),prog=el/sessionDur;
+  curBeat=beatAt(prog);setBeat(curBeat);
+  curBreath=breathAt(el);
+  const cueKey=curBreath.cycles+':'+curBreath.name;
+  if(cueKey!==lastCueKey){if(lastCueKey!==null||el<0.5)breathCue(curBreath);lastCueKey=cueKey;}
+  const t=A.ctx.currentTime,lv=curBreath.level;
+  A.pad.gain.setTargetAtTime(0.25+lv*0.75,t,0.25);
+  if(A.nlp&&cfg.noise==='ocean'){A.nlp.frequency.setTargetAtTime(260+lv*1300,t,0.35);A.ngain.gain.setTargetAtTime(0.3+lv*0.55,t,0.35);}
+  bandTime[bandIndex(curBeat)]+=Math.max(0,el-lastEl);lastEl=el;
+  updateSessionText(el);
+  if(el>=sessionDur)completeSession();
+}
+
+function updateSessionText(el){
+  const bi=bandIndex(curBeat),b=BANDS[bi],j=JOURNEYS[cfg.journey];
+  $('bName').textContent=b.name.toUpperCase();
+  $('bHz').textContent=curBeat.toFixed(2)+' Hz beat';
+  $('bState').textContent=b.state;
+  const parts=[];
+  if(A.oL)parts.push('L '+(A.carrier-curBeat/2).toFixed(1)+' Hz · R '+(A.carrier+curBeat/2).toFixed(1)+' Hz');
+  if(A.lfo)parts.push('Pulses '+curBeat.toFixed(1)+'/s on '+A.carrier+' Hz');
+  parts.push('Sphere: '+curBeat.toFixed(1)+' wave rings · one per Hz');
+  $('bCarrier').innerHTML=parts.join('<br>');
+  document.documentElement.style.setProperty('--band',b.hex);
+  const ph=$('breathPhase'),br=curBreath;
+  if(br.name==='free'){ph.innerHTML='';}
+  else{
+    const word={inhale:'Breathe in',exhale:'Breathe out',hold:'Hold',rest:'Rest'}[br.name];
+    ph.innerHTML=word+(br.remain!==undefined?'<small>'+Math.ceil(br.remain)+'</small>':'');
+    ph.style.color=br.name==='inhale'?'rgba(150,235,255,.55)':br.name==='exhale'?'rgba(245,223,160,.5)':'rgba(190,170,255,.45)';
+  }
+  $('timer').textContent=fmt(sessionDur-el);
+}
+
+function togglePause(){
+  if(!sessionActive||!A)return;
+  paused=!paused;
+  if(paused){A.ctx.suspend();if(window.speechSynthesis)speechSynthesis.cancel();}else{A.ctx.resume();}
+  $('pauseBtn').textContent=paused?'RESUME':'PAUSE';
+  $('pausedVeil').classList.toggle('on',paused);
 }
 
 function completeSession(){
-  sessionActive=false;
-  document.getElementById('breathPhase').classList.remove('show');
-  document.getElementById('timer').classList.remove('show');
-  document.getElementById('endBtn').classList.remove('show');
+  if(!sessionActive)return;
+  sessionActive=false;paused=false;clearInterval(audioTimer);
+  const j=JOURNEYS[cfg.journey],el=Math.min(elapsed(),sessionDur),a=A;
+  if(a.ctx.state==='suspended')a.ctx.resume();
+  const t=a.ctx.currentTime,fade=j.end==='fade'?14:6;
+  a.master.gain.cancelScheduledValues(t);a.master.gain.setValueAtTime(a.master.gain.value,t);
+  a.master.gain.linearRampToValueAtTime(0,t+fade);
+  if(j.end!=='fade'){a.bellBus.disconnect();a.bellBus.connect(a.ctx.destination);bell(a.ctx,a.bellBus,a.bellRoot,t+0.1,0.5);bell(a.ctx,a.bellBus,a.bellRoot*1.5,t+2.6,0.32);
+    if(cfg.guide==='voice')setTimeout(()=>speak(OUTRO),1800);}
+  else if(window.speechSynthesis)speechSynthesis.cancel();
+  closeAudio(a,fade+9);A=null;
+  try{wakeLock?.release();wakeLock=null}catch(e){}
+  document.body.classList.remove('in-session','idle','zen');$('mixer').classList.remove('open');$('mixBtn').classList.remove('on');
+  $('pausedVeil').classList.remove('on');
 
-  fadeOutAudio(4);
+  // Heart summary: average heart rate, and coherence after the first minute (it needs ~30–60 s to build).
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const hrAvg=avg(heart.hrLog),cohAvg=avg(heart.cohLog.slice(30)),rm=heart.rmssd;
+  const blind=!!cfg.blind&&cfg.mode==='binaural';
+  currentEntry={ts:Date.now(),journey:j.label,planned:sessionDur,actual:Math.round(el),breath:BREATHS[cfg.breath].label,mode:cfg.mode,
+    cycles:curBreath.cycles||0,pre:preCalm||null,post:null,bands:bandTime.map(x=>Math.round(x)),
+    blind,control:blind?sessionControl:false,intention:sessionIntention||null,note:null,
+    hr:hrAvg?Math.round(hrAvg):null,coh:cohAvg!=null?+cohAvg.toFixed(2):null,rmssd:rm?Math.round(rm):null};
+  if(el>=30){const J=store.get('spheres.journal',[]);J.push(currentEntry);store.set('spheres.journal',J.slice(-500));}
+  else currentEntry=null;
+  if(heart.state!=='off')heartDisconnect(); // turn the camera (and flash) off
+  $('intentionShow').classList.remove('on');
+  // Reflection note: saved into this session's journal entry as you type.
+  const note=$('note');note.value='';$('noteSaved').textContent='';note.classList.toggle('hidden',!currentEntry);
+  if(currentEntry)note.placeholder=sessionIntention?`Your intention was "${sessionIntention}". What did you notice?`:'A note to your future self: what did you notice?';
+  let noteT=null;
+  note.oninput=()=>{clearTimeout(noteT);noteT=setTimeout(()=>{
+    if(!currentEntry)return;const J=store.get('spheres.journal',[]);const k=J.findIndex(e=>e.ts===currentEntry.ts);
+    if(k>=0){J[k].note=note.value.trim()||null;store.set('spheres.journal',J);$('noteSaved').textContent=note.value.trim()?'Saved to journal':'';}
+  },400)};
+  pickedIntention=-1;selectPills('intRow',-1);$('intText').value='';
 
-  const elapsed=Math.min((Date.now()-sessionStart)/1000,sessionDur);
-  const mm=Math.floor(elapsed/60),ss=Math.floor(elapsed%60);
-  document.getElementById('compStat').textContent=
-    `${mm}m ${ss}s · ${completeCycles} breath cycles · ${BREATHS[cfg.breath].label} · ${BINAURALS[cfg.bin].label}`;
-
-  setTimeout(()=>{document.getElementById('complete').classList.add('show')},1500);
+  const heartTxt=hrAvg?`<br>Heart ${Math.round(hrAvg)} bpm avg${cohAvg!=null?` · coherence ${cohAvg.toFixed(1)} (${cohWord(cohAvg)})`:''}${rm?` · RMSSD ${Math.round(rm)} ms`:''}`:'';
+  $('compStat').innerHTML=`${fmt(el)} · ${curBreath.cycles||0} breath cycles<br>${j.label} · ${BREATHS[cfg.breath].label} breath · ${MODES.find(m=>m.id===cfg.mode).label}${heartTxt}`;
+  $('compBands').innerHTML=bandTime.map((s,i)=>s>=5?`<span style="color:${BANDS[i].hex}">${BANDS[i].name} ${fmt(s)}</span>`:'').join('');
+  $('compDelta').textContent=el<30?'Sessions under 30 seconds are not saved to the journal.':'';
+  $('reveal').textContent=blind?'Blind test · rate your calm to reveal this session':'';
+  // In a blind test the answer is shown only after rating, so it cannot colour the rating.
+  const reveal=()=>{if(!blind)return;$('reveal').textContent=sessionControl?'Blind test · this was a control: no beat was playing':'Blind test · the beat was real this session';};
+  buildPills('postRow',[1,2,3,4,5].map(n=>({label:String(n)})).concat([{label:'skip'}]),-1,i=>{
+    if(i===5){$('compDelta').textContent='No rating recorded.';reveal();return;}
+    if(!currentEntry){reveal();return;}
+    currentEntry.post=i+1;
+    const J=store.get('spheres.journal',[]);const k=J.findIndex(e=>e.ts===currentEntry.ts);if(k>=0){J[k].post=i+1;store.set('spheres.journal',J);}
+    $('compDelta').textContent=currentEntry.pre?(()=>{const d=currentEntry.post-currentEntry.pre;return d>0?`Calm rose by ${d}. Recorded.`:d<0?`Calm fell by ${-d}. Recorded: honest data helps.`:`Calm unchanged. Recorded.`})():'Recorded.';
+    reveal();
+  },true);
+  preCalm=0;selectPills('preRow',-1);
+  setTimeout(()=>$('complete').classList.add('show'),1200);
+  renderStats();
 }
 
 function returnToSetup(){
-  document.getElementById('complete').classList.remove('show');
-  document.getElementById('gate').classList.remove('gone');
-  // Re-show gate
-  setTimeout(()=>{document.getElementById('gate').style.opacity='1'},100);
+  $('complete').classList.remove('show');$('gate').classList.remove('gone');
 }
 
 // ─── SETUP UI ────────────────────────────────────────────────────
+function buildPills(rowId,items,sel,onPick,round){
+  const row=$(rowId);row.innerHTML='';
+  items.forEach((it,i)=>{
+    const p=document.createElement('button');p.className='pill'+(round?' round':'')+(i===sel?' on':'');
+    p.innerHTML=(it.dot?`<span class="dot" style="background:${it.dot};box-shadow:0 0 8px ${it.dot}"></span>`:'')+it.label+(it.sub?`<span class="pill-sub">${it.sub}</span>`:'');
+    p.onclick=()=>{selectPills(rowId,i);onPick(i)};row.appendChild(p);
+  });
+}
+function selectPills(rowId,idx){document.querySelectorAll(`#${rowId} .pill`).forEach((p,i)=>p.classList.toggle('on',i===idx))}
+
+function renderJourneyInfo(){
+  const j=JOURNEYS[cfg.journey],keys=journeyKeys(j);
+  const b=BANDS[bandIndex(keys[0][1])];
+  document.documentElement.style.setProperty('--band',b.hex);
+  $('jInfo').innerHTML=`<div class="jd">${j.desc}</div><canvas class="jcurve" id="jCurve"></canvas><div class="je"><b>${j.ev[0]}</b>${j.ev[1]}</div>`;
+  $('customRow').classList.toggle('hidden',!!j.keys);
+  $('customVal').textContent=cfg.customHz+' Hz · '+BANDS[bandIndex(cfg.customHz)].name;
+  requestAnimationFrame(()=>drawCurve($('jCurve'),keys,null));
+  const iso=cfg.mode==='isochronic';
+  $('blindHint').textContent=!cfg.blind?`When on, a coin flip makes about half your sessions controls: both ears hear the same tone, so there is no beat. Everything else is identical, and you find out only after rating your calm.`
+    :cfg.mode==='binaural'?`On. This session has a 50% chance of being a control. The screen shows the planned beat either way, and the answer is revealed after you rate your calm.`
+    :`Blind tests need binaural delivery: isochronic pulses are clearly audible, so a control could not be hidden. Switch Delivery to Binaural to take part.`;
+  $('hpNote').innerHTML=iso?`<em>Speakers or headphones</em> · isochronic pulses work either way`:`<em>Headphones required</em> · each ear must hear its own tone`;
+}
+
+// Journey curve: log-frequency on y, band strips, the path of the beat.
+function drawCurve(cv,keys,prog){
+  if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  cv.width=w*DPR;cv.height=h*DPR;const c=cv.getContext('2d');c.scale(DPR,DPR);
+  plotJourney(c,0,0,w,h,keys,prog,1);
+}
+function plotJourney(c,x,y,w,h,keys,prog,alpha){
+  const lo=Math.log(1),hi=Math.log(48),Y=f=>y+h-(Math.log(clamp(f,1,48))-lo)/(hi-lo)*h;
+  BANDS.forEach(b=>{
+    const y1=Y(Math.min(b.hi,48)),y2=Y(Math.max(b.lo,1));
+    c.fillStyle=b.hex;c.globalAlpha=0.05*alpha;c.fillRect(x,y1,w,y2-y1);
+    c.globalAlpha=0.35*alpha;c.font='8px DM Mono, monospace';c.fillText(b.name.toUpperCase(),x+4,Math.min(y2-3,y+h-2));
+  });
+  c.globalAlpha=alpha;c.lineWidth=1.5;
+  const g=c.createLinearGradient(x,0,x+w,0);
+  for(let i=0;i<=10;i++){const p=i/10;g.addColorStop(p,BANDS[bandIndex(beatAt(p,keys))].hex);}
+  c.strokeStyle=g;c.beginPath();
+  for(let i=0;i<=120;i++){const p=i/120,px=x+p*w,py=Y(beatAt(p,keys));i?c.lineTo(px,py):c.moveTo(px,py);}
+  c.stroke();
+  if(prog!=null){
+    const px=x+prog*w,py=Y(beatAt(prog,keys));
+    c.globalAlpha=0.25*alpha;c.strokeStyle='#fff';c.lineWidth=0.5;c.beginPath();c.moveTo(px,y);c.lineTo(px,y+h);c.stroke();
+    c.globalAlpha=alpha;c.fillStyle='#fff';c.beginPath();c.arc(px,py,2.6,0,TAU);c.fill();
+  }
+  c.globalAlpha=1;
+}
+
 function buildSetup(){
-  // Durations
-  const durRow=document.getElementById('durRow');
-  DURATIONS.forEach((d,i)=>{
-    const p=document.createElement('div');p.className='pill'+(i===cfg.dur?' on':'');
-    p.textContent=d.label;p.onclick=()=>{cfg.dur=i;selectPills('durRow',i)};
-    durRow.appendChild(p);
+  buildPills('jRow',JOURNEYS.map(j=>({label:j.label,sub:j.sub,dot:BANDS[bandIndex(journeyKeys(j)[0][1])].hex})),cfg.journey,i=>{
+    cfg.journey=i;cfg.mode=JOURNEYS[i].mode;selectPills('modeRow',MODES.findIndex(m=>m.id===cfg.mode));saveCfg();renderJourneyInfo();
   });
-
-  // Breathing patterns
-  const breathRow=document.getElementById('breathRow');
-  BREATHS.forEach((b,i)=>{
-    const p=document.createElement('div');p.className='pill'+(i===cfg.breath?' on':'');
-    p.innerHTML=`${b.label}<span class="pill-sub">${b.sub}</span>`;
-    p.onclick=()=>{cfg.breath=i;selectPills('breathRow',i)};
-    breathRow.appendChild(p);
-  });
-
-  // Binaural
-  const binRow=document.getElementById('binRow');
-  BINAURALS.forEach((b,i)=>{
-    const p=document.createElement('div');p.className='pill'+(i===cfg.bin?' on':'');
-    p.innerHTML=`${b.label}<span class="pill-sub">${b.sub}</span>`;
-    p.onclick=()=>{cfg.bin=i;selectPills('binRow',i)};
-    binRow.appendChild(p);
-  });
+  buildPills('durRow',DURS.map(d=>({label:d+' min'})),cfg.dur,i=>{cfg.dur=i;saveCfg()});
+  buildPills('breathRow',BREATHS.map(b=>({label:b.label,sub:b.sub})),cfg.breath,i=>{cfg.breath=i;saveCfg()});
+  buildPills('modeRow',MODES,MODES.findIndex(m=>m.id===cfg.mode),i=>{cfg.mode=MODES[i].id;saveCfg();renderJourneyInfo()});
+  buildPills('noiseRow',NOISES,NOISES.findIndex(n=>n.id===cfg.noise),i=>{cfg.noise=NOISES[i].id;saveCfg()});
+  buildPills('guideRow',GUIDES,Math.max(0,GUIDES.findIndex(g=>g.id===cfg.guide)),i=>{cfg.guide=GUIDES[i].id;saveCfg();if(cfg.guide==='voice')pickVoice();});
+  buildPills('blindRow',BLINDS,cfg.blind?1:0,i=>{cfg.blind=BLINDS[i].id;saveCfg();renderJourneyInfo()});
+  $('heartBtn').onclick=heartToggle;updateHeartUI();
+  buildPills('intRow',INTENTIONS.map(l=>({label:l})),-1,i=>{pickedIntention=pickedIntention===i?-1:i;selectPills('intRow',pickedIntention);if(pickedIntention>=0)$('intText').value='';});
+  $('intText').oninput=()=>{if($('intText').value.trim()){pickedIntention=-1;selectPills('intRow',-1);}};
+  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{voiceCache=null};
+  buildPills('preRow',[1,2,3,4,5].map(n=>({label:String(n)})),-1,i=>{preCalm=preCalm===i+1?0:i+1;selectPills('preRow',preCalm-1)},true);
+  const ch=$('customHz');ch.value=cfg.customHz;
+  ch.oninput=()=>{cfg.customHz=parseFloat(ch.value);saveCfg();renderJourneyInfo()};
+  document.querySelectorAll('[data-mix]').forEach(s=>{s.value=mix[s.dataset.mix];s.oninput=()=>{mix[s.dataset.mix]=parseFloat(s.value);applyMix()}});
+  $('startBtn').onclick=startSession;$('endBtn').onclick=completeSession;$('pauseBtn').onclick=togglePause;
+  $('againBtn').onclick=returnToSetup;
+  $('mixBtn').onclick=()=>{$('mixer').classList.toggle('open');$('mixBtn').classList.toggle('on')};
+  $('zenBtn').onclick=()=>document.body.classList.add('zen');
+  $('hpCheck').onclick=headphoneCheck;
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='journal')renderJournal();$(b.dataset.open).classList.add('open')});
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.panel').classList.remove('open'));
+  document.querySelectorAll('.panel').forEach(p=>p.onclick=e=>{if(e.target===p)p.classList.remove('open')});
+  renderJourneyInfo();renderStats();
 }
 
-function selectPills(rowId,idx){
-  document.querySelectorAll(`#${rowId} .pill`).forEach((p,i)=>p.classList.toggle('on',i===idx));
+function headphoneCheck(){
+  const btn=$('hpCheck');if(btn.dataset.busy)return;btn.dataset.busy=1;
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const play=(pan,when)=>{const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
+    o.frequency.value=pan<0?392:523.25;p.pan.value=pan;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(0.25,when+0.03);g.gain.exponentialRampToValueAtTime(0.001,when+0.9);
+    o.connect(g);g.connect(p);p.connect(ctx.destination);o.start(when);o.stop(when+1);};
+  const t=ctx.currentTime+0.05;play(-1,t);play(1,t+1.1);
+  btn.textContent='◂ Left ear';setTimeout(()=>btn.textContent='Right ear ▸',1100);
+  setTimeout(()=>{btn.textContent='Headphone check';delete btn.dataset.busy;ctx.close()},2400);
 }
 
-// ─── KEYBOARD ────────────────────────────────────────────────────
+// ─── JOURNAL ─────────────────────────────────────────────────────
+function journalStats(){
+  const J=store.get('spheres.journal',[]);
+  const mins=J.reduce((a,e)=>a+e.actual,0)/60;
+  const days=new Set(J.map(e=>new Date(e.ts).toDateString()));
+  let streak=0;const d=new Date();
+  if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);
+  while(days.has(d.toDateString())){streak++;d.setDate(d.getDate()-1);}
+  const paired=J.filter(e=>e.pre&&e.post);
+  const avg=paired.length?paired.reduce((a,e)=>a+(e.post-e.pre),0)/paired.length:null;
+  return{J,mins,streak,paired,avg};
+}
+function renderStats(){
+  const s=journalStats();
+  $('stats').textContent=s.J.length?`${s.J.length} sessions · ${Math.round(s.mins)} min${s.streak?` · ${s.streak}-day streak`:''}`:'';
+}
+function renderJournal(){
+  const s=journalStats(),body=$('journalBody');
+  if(!s.J.length){body.innerHTML=`<p class="muted">No sessions yet. Rate your calm before and after each session, and this page will show what actually works for you.</p>`;return;}
+  const by={};s.paired.filter(e=>!e.control).forEach(e=>{(by[e.journey]=by[e.journey]||[]).push(e.post-e.pre)});
+  const rows=Object.entries(by).map(([k,v])=>`<tr><td>${k}</td><td>${v.length}</td><td style="color:${v.reduce((a,b)=>a+b,0)/v.length>0?'#7BDCB5':'#B8B4AF'}">${(v.reduce((a,b)=>a+b,0)/v.length>=0?'+':'')}${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)}</td></tr>`).join('');
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sub=e=>(e.intention||e.note)?`<tr><td></td><td colspan="4" style="font-family:Fraunces,serif;font-style:italic;color:var(--txt3);padding-top:0">${e.intention?'Intention: '+esc(e.intention):''}${e.intention&&e.note?' · ':''}${e.note?'“'+esc(e.note)+'”':''}</td></tr>`:'';
+  const recent=s.J.slice(-12).reverse().map(e=>`<tr><td>${new Date(e.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${new Date(e.ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td>${e.journey}${e.blind?(e.control?' <span class="muted">· control</span>':' <span class="muted">· beat</span>'):''}</td><td>${fmt(e.actual)}</td><td>${e.pre??'–'} → ${e.post??'–'}</td><td>${e.hr?e.hr+' bpm':'–'}${e.coh!=null?' · '+e.coh.toFixed(1):''}</td></tr>`+sub(e)).join('');
+  // Blind test: calm change (and coherence) on real-beat vs control sessions.
+  const stat=v=>{const n=v.length,m=n?v.reduce((a,b)=>a+b,0)/n:0,sd=n>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1)):0;return{n,m,se:n?sd/Math.sqrt(n):0}};
+  const bl=s.J.filter(e=>e.blind&&e.pre&&e.post);
+  const real=stat(bl.filter(e=>!e.control).map(e=>e.post-e.pre)),ctrl=stat(bl.filter(e=>e.control).map(e=>e.post-e.pre));
+  const rc=stat(s.J.filter(e=>e.blind&&!e.control&&e.coh!=null).map(e=>e.coh)),cc=stat(s.J.filter(e=>e.blind&&e.control&&e.coh!=null).map(e=>e.coh));
+  let blindHtml='';
+  if(s.J.some(e=>e.blind)){
+    const diff=real.m-ctrl.m,se=Math.sqrt(real.se**2+ctrl.se**2);
+    const verdict=real.n<5||ctrl.n<5?`Not enough data yet: at least 5 rated sessions of each kind are needed (so far ${real.n} with the beat, ${ctrl.n} controls).`
+      :Math.abs(diff)>2*se?(diff>0?`The beat shows a clear benefit for you: calm rose ${diff.toFixed(2)} points more with the beat than without (±${se.toFixed(2)}).`:`Controls did better than beat sessions by ${(-diff).toFixed(2)} points (±${se.toFixed(2)}). The breathing and the quiet seem to be doing the work.`)
+      :`No clear difference between beat and control sessions (${diff>=0?'+':''}${diff.toFixed(2)} ± ${se.toFixed(2)}). The benefit you feel may come from the breathing and the quiet, not the beat itself.`;
+    blindHtml=`<h4>Blind test</h4>
+      <table class="btable"><tr><th></th><th>Rated sessions</th><th>Avg calm change</th><th>Avg coherence</th></tr>
+      <tr><td>With beat</td><td>${real.n}</td><td>${real.n?(real.m>=0?'+':'')+real.m.toFixed(2):'–'}</td><td>${rc.n?rc.m.toFixed(2):'–'}</td></tr>
+      <tr><td>Control</td><td>${ctrl.n}</td><td>${ctrl.n?(ctrl.m>=0?'+':'')+ctrl.m.toFixed(2):'–'}</td><td>${cc.n?cc.m.toFixed(2):'–'}</td></tr></table>
+      <p style="margin-top:10px">${verdict}</p>`;
+  }
+  body.innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="v">${s.J.length}</div><div class="l">Sessions</div></div>
+      <div class="kpi"><div class="v">${Math.round(s.mins)}</div><div class="l">Minutes</div></div>
+      <div class="kpi"><div class="v">${s.streak}</div><div class="l">Day streak</div></div>
+      <div class="kpi"><div class="v">${s.avg==null?'–':(s.avg>=0?'+':'')+s.avg.toFixed(1)}</div><div class="l">Avg calm shift</div></div>
+    </div>
+    <h4>Calm shift by journey</h4>
+    ${rows?`<table class="btable"><tr><th>Journey</th><th>Rated sessions</th><th>Avg change (1–5)</th></tr>${rows}</table><p class="muted" style="margin-top:8px">Self-ratings, not a controlled trial: expectation plays a part. Patterns over many sessions are more meaningful than any single one.</p>`:`<p class="muted">Rate your calm before and after a session to see this.</p>`}
+    ${blindHtml}
+    <h4>Recent</h4>
+    <table class="btable"><tr><th>When</th><th>Journey</th><th>Time</th><th>Calm</th><th>Heart · coherence</th></tr>${recent}</table>
+    <p style="margin-top:18px"><button class="close" style="float:none" id="clearJ">CLEAR JOURNAL</button></p>`;
+  $('clearJ').onclick=()=>{if(confirm('Delete all journal entries on this device? This cannot be undone.')){store.set('spheres.journal',[]);renderJournal();renderStats();}};
+}
+
+// ─── HUD ─────────────────────────────────────────────────────────
+let hud,hctx;
+function sizeHUD(){hud=$('hud');hctx=hud.getContext('2d');hud.width=innerWidth*DPR;hud.height=innerHeight*DPR;hud.style.width=innerWidth+'px';hud.style.height=innerHeight+'px';}
+let hudAlpha=0;
+function drawHUD(dt){
+  const c=hctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,hud.width,hud.height);
+  const body=document.body.classList;
+  const target=sessionActive&&!body.contains('zen')?(body.contains('idle')?0.0:1):0;
+  hudAlpha=lerp(hudAlpha,target,1-Math.exp(-dt*2.5));
+  const ringA=sessionActive&&!body.contains('zen')?1:0;
+  c.scale(DPR,DPR);
+  const W=innerWidth,H=innerHeight;
+  if(sessionActive&&ringA&&curBreath.name!=='free'){
+    // Breath ring
+    const b=BREATHS[cfg.breath],total=b.phases.reduce((a,x)=>a+x[1],0),el=elapsed();
+    const cyc=((el%total)/total),cx=W/2,cy=H/2,R=Math.min(W,H)*0.3,a0=-Math.PI/2;
+    c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.035)';c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+    let acc=0;b.phases.forEach(([name,d])=>{
+      const s=a0+acc/total*TAU,e=a0+(acc+d)/total*TAU;
+      c.strokeStyle=name==='inhale'?'rgba(120,225,255,.10)':name==='exhale'?'rgba(245,215,140,.09)':'rgba(180,150,255,.08)';
+      c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,s+0.02,e-0.02);c.stroke();acc+=d;
+    });
+    const col=curBreath.name==='inhale'?'rgba(150,235,255,':curBreath.name==='exhale'?'rgba(245,223,160,':'rgba(190,170,255,';
+    c.strokeStyle=col+'.32)';c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,a0,a0+cyc*TAU);c.stroke();
+    const da=a0+cyc*TAU;c.fillStyle=col+'.75)';c.shadowColor=col+'1)';c.shadowBlur=12;
+    c.beginPath();c.arc(cx+Math.cos(da)*R,cy+Math.sin(da)*R,3.2,0,TAU);c.fill();c.shadowBlur=0;
+  }
+  if(hudAlpha<0.01||!sessionActive)return;
+  // Journey timeline + beat envelope scope, bottom-left
+  const narrow=W<620;
+  const pw=narrow?W-32:Math.min(260,W*0.42),x=Math.max(16,W*0.022),yB=H-Math.max(16,H*0.03)-(narrow?50:0);
+  const el=elapsed(),prog=el/sessionDur;
+  c.globalAlpha=hudAlpha;
+  c.font='8px DM Mono, monospace';c.fillStyle='rgba(184,180,175,.45)';
+  c.fillText('JOURNEY · '+fmt(el)+' / '+fmt(sessionDur),x,yB-120);
+  plotJourney(c,x,yB-112,pw,48,journeyKeys(),prog,hudAlpha*0.9);
+  // Scope: the real beat envelope over a 1-second window, scrolling in real time.
+  const sy=yB-44,sh=34,bh=BANDS[bandIndex(curBeat)].hex;
+  c.globalAlpha=hudAlpha;c.fillStyle='rgba(184,180,175,.45)';
+  c.fillText('BEAT ENVELOPE · 1 s · '+curBeat.toFixed(2)+' Hz',x,sy-6);
+  c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=0.5;c.beginPath();c.moveTo(x,sy+sh/2);c.lineTo(x+pw,sy+sh/2);c.stroke();
+  c.strokeStyle=bh;c.lineWidth=1.2;c.globalAlpha=hudAlpha*0.85;c.beginPath();
+  const steps=Math.round(pw*1.5);
+  for(let i=0;i<=steps;i++){
+    const tt=el-1+i/steps;
+    let v;
+    if(cfg.mode==='isochronic'){const s=0.5+0.5*Math.sin(TAU*curBeat*tt);v=Math.pow(s,2.4);}
+    else v=Math.abs(Math.cos(Math.PI*curBeat*tt));
+    const px=x+i/steps*pw,py=sy+sh/2-v*sh/2;
+    i?c.lineTo(px,py):c.moveTo(px,py);
+  }
+  c.stroke();
+  c.globalAlpha=hudAlpha*0.25;c.beginPath();
+  for(let i=0;i<=steps;i++){
+    const tt=el-1+i/steps;const v=cfg.mode==='isochronic'?Math.pow(0.5+0.5*Math.sin(TAU*curBeat*tt),2.4):Math.abs(Math.cos(Math.PI*curBeat*tt));
+    const px=x+i/steps*pw,py=sy+sh/2+v*sh/2;i?c.lineTo(px,py):c.moveTo(px,py);
+  }
+  c.stroke();c.globalAlpha=1;
+  // Heart panel: live pulse + 60 s heart-rate trace (bottom-right; stacked above the journey on phones)
+  if(heart.state!=='off'){
+    const hw=narrow?pw:Math.min(240,W*0.3);
+    const hx=narrow?x:W-hw-Math.max(16,W*0.022)-18;
+    const hyB=narrow?yB-142:yB-50, top=hyB-96;
+    c.globalAlpha=hudAlpha;c.font='8px DM Mono, monospace';
+    c.fillStyle=heart.state==='ok'?'rgba(240,138,154,.75)':'rgba(184,180,175,.5)';
+    c.fillText(('HEART · '+heartLine()).toUpperCase().slice(0,64),hx,top);
+    drawPulse(c,hx,top+8,hw,22,hudAlpha*0.9);
+    if(heart.dsp.ibis.length>=3){
+      c.globalAlpha=hudAlpha;c.fillStyle='rgba(184,180,175,.45)';
+      c.fillText('HEART RATE · LAST 60 s',hx,top+48);
+      drawTachogram(c,hx,top+56,hw,34,hudAlpha*0.9);
+    }
+    c.globalAlpha=1;
+  }
+}
+
+// ─── FRAME LOOP ──────────────────────────────────────────────────
+// Adaptive resolution: if frames run slow, render fewer pixels rather than stutter.
+let perfAcc=0,perfN=0,perfLevel=0;
+function perfTick(dt){
+  perfAcc+=dt;perfN++;
+  if(perfAcc<2)return;
+  const avg=perfAcc/perfN;perfAcc=0;perfN=0;
+  if(avg>0.024&&perfLevel<2){perfLevel++;setRenderScale([1.5,1.2,1][perfLevel]);}
+  else if(perfLevel===0&&avg<0.024)perfAcc=0;
+}
+function setRenderScale(s){
+  const pr=Math.min(DPR,s);renderPR=pr;ptsMat.uniforms.uDPR.value=pr;ren.setPixelRatio(pr);ren.setSize(innerWidth,innerHeight);
+  const w=innerWidth*pr,h=innerHeight*pr;
+  rtFull.setSize(w,h);rtBright.setSize(w>>2,h>>2);rtBlurH.setSize(w>>2,h>>2);rtBlurV.setSize(w>>3,h>>3);rtBloomWide.setSize(w>>3,h>>3);
+}
+let kS=10,heartGlowS=0,warpS=1;
+let lastNow=performance.now(),tG=0,vPhase=0,scaleS=1,glowS=0.6,weights=bandWeights(10),bandCol=[0.3,0.8,0.8];
+function frame(now){
+  const dt=Math.min(0.1,(now-lastNow)/1000);lastNow=now;tG+=dt;
+  // Gate: preview the selected journey's opening band. Session: the live beat.
+  const f=sessionActive?curBeat:beatAt(0);
+  const target=bandWeights(f),k=1-Math.exp(-dt*(sessionActive?3:1.5));
+  weights=weights.map((w,i)=>lerp(w,target[i],k));
+  bandCol=[0,1,2].map(ch=>weights.reduce((a,w,i)=>a+w*BANDS[i].col[ch],0));
+  // Ring count glides toward the beat (log space); flow speed is slow and calm.
+  kS=Math.exp(lerp(Math.log(kS),Math.log(clamp(f,1,45)),1-Math.exp(-dt*0.8)));
+  const flow=0.05*Math.pow(kS,0.45);
+  if(!(sessionActive&&paused))vPhase=(vPhase+TAU*flow*dt)%(TAU*4096);
+  perfTick(dt);
+
+  let level=0.5;
+  if(sessionActive){level=paused?level:curBreath.level;}
+  else level=0.5-0.5*Math.cos(tG*TAU/11);
+  const tScale=lerp(0.88,1.12,level);
+  scaleS=lerp(scaleS,tScale,1-Math.exp(-dt*(sessionActive?5:2)));
+  const tGlow=sessionActive?0.55+level*0.45:0.5+level*0.15;
+  glowS=lerp(glowS,tGlow,1-Math.exp(-dt*2));
+  // Heart: each beat adds a faint, softly-rising warmth; coherence slowly smooths the rings.
+  heart.pulse*=Math.exp(-dt/0.35);
+  heartGlowS=lerp(heartGlowS,heart.pulse,1-Math.exp(-dt*7));
+  const warpT=heart.state==='ok'&&heart.coh?lerp(1.6,0.25,cohNorm(heart.coh.ratio)):1;
+  warpS=lerp(warpS,warpT,1-Math.exp(-dt*0.3));
+  if(!sessionActive&&heart.state!=='off'){const cv=$('heartWave');if(cv.clientWidth){
+    if(cv.width!==cv.clientWidth*DPR){cv.width=cv.clientWidth*DPR;cv.height=cv.clientHeight*DPR;}
+    const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    drawPulse(c,0,3,cv.clientWidth,cv.clientHeight-6,1);}}
+
+  const u=ptsMat.uniforms;
+  u.uWarp.value=warpS;
+  u.uScale.value=scaleS;u.uGlow.value=0.45+glowS*0.45+heartGlowS*0.07;u.uPhase.value=vPhase;u.uK.value=kS;u.uTime.value=tG;u.uBreath.value=level;
+  u.uW.value.set(weights[0],weights[1],weights[2],weights[3]);u.uWG.value=weights[4];
+  u.uBand.value.set(bandCol[0],bandCol[1],bandCol[2]);
+
+  const rs=reduceMotion?0.3:1;
+  pts.rotation.y+=dt*(sessionActive?0.022:0.045)*rs;
+  pts.rotation.x=Math.sin(tG*0.05)*0.06*rs;
+  stars.rotation.y+=dt*0.004*rs;
+  const fit=Math.max(1,1/(cam.aspect*0.95)); // portrait screens: pull back so the sphere fits the width
+  const camZ=(sessionActive?lerp(360,320,level):430)*fit;
+  cam.position.z=lerp(cam.position.z,camZ,1-Math.exp(-dt*0.5));
+  cam.position.x=Math.sin(tG*0.05)*8*rs;cam.position.y=Math.sin(tG*0.037)*5*rs;cam.lookAt(0,0,0);
+
+  renderBloom(0.75+glowS*0.7);
+  drawHUD(dt);
+  requestAnimationFrame(frame);
+}
+
+// ─── IDLE / INPUT ────────────────────────────────────────────────
+let idleT=null;
+function poke(){
+  document.body.classList.remove('idle');clearTimeout(idleT);
+  idleT=setTimeout(()=>{if(sessionActive&&!$('mixer').classList.contains('open'))document.body.classList.add('idle')},4500);
+}
+['mousemove','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,()=>{poke();if(document.body.classList.contains('zen')&&ev!=='mousemove')document.body.classList.remove('zen')},{passive:true}));
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&sessionActive)endSession();
-  if(e.key===' '&&!sessionActive){e.preventDefault();startSession()}
+  if(e.target.tagName==='INPUT')return;
+  poke();
+  if(document.querySelector('.panel.open')){if(e.key==='Escape')document.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));return;}
+  if(e.key===' '){e.preventDefault();if(sessionActive)togglePause();else if(!$('complete').classList.contains('show'))startSession();}
+  else if(e.key==='Escape'&&sessionActive)completeSession();
+  else if((e.key==='h'||e.key==='H')&&sessionActive)document.body.classList.toggle('zen');
+  else if((e.key==='m'||e.key==='M')&&sessionActive)$('mixBtn').click();
 });
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&sessionActive&&!wakeLock){try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}}});
 
 // ─── INIT ────────────────────────────────────────────────────────
 window.onload=()=>{
-  initGL();buildSetup();sizeHUD();tick();
+  if(!window.THREE){document.body.innerHTML='<p style="color:#C8A96E;font-family:monospace;padding:40px">SPHERES needs an internet connection the first time to load its 3D engine.</p>';return;}
+  initGL();sizeHUD();buildSetup();requestAnimationFrame(frame);
 };
+// Offline + installable when served over http(s). Opening the file directly skips this.
+// Registered independently of the 3D engine so the app can cache itself even if a load fails.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
