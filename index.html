@@ -174,6 +174,52 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
   #ctrl .cbtn{flex:1}
   #mixer{left:16px;right:16px;width:auto}
 }
+
+/* ─── CALM + READABLE: larger type, stronger contrast, quieter session screen ─── */
+:root{--txt3:#8E8A9C}
+.setup-label,.setup-label .opt{font-size:11px}
+.pill{font-size:12px;padding:9px 14px;min-height:40px}
+.pill .pill-sub{font-size:11px;color:rgba(184,180,175,.62)}
+.jinfo .jd{font-size:14px}
+.jinfo .je{font-size:11px}
+.hint,.headphone-note{font-size:12.5px}
+.links button{font-size:11px}
+#stats{font-size:10.5px}
+#quickOr{font-size:10px}
+#quickSub{font-size:13.5px}
+#fsGate,.panel .close{font-size:10.5px}
+.cbtn{font-size:11px;padding:10px 12px;letter-spacing:.14em}
+.mrow label{font-size:10px;width:70px}
+#badge .bh{font-size:12.5px}
+#badge .bs{font-size:12.5px}
+#badge .bc{font-size:10px}
+#badge .bz{font-size:11.5px}
+#badge .bz small{font-size:10.5px}
+#timer{font-size:14px;color:rgba(184,180,175,.62)}
+#complete .stat,#proofSum{font-size:11.5px}
+#noteSaved{font-size:10px}
+.btable{font-size:12px}
+.btable th{font-size:10px}
+.kpi .l{font-size:9.5px}
+.panel p,.panel li{font-size:14.5px}
+/* The session screen shows only the breath and the zone; DETAILS reveals the rest. */
+#badge .bs,#badge .bc{display:none}
+body.details #badge .bs,body.details #badge .bc{display:block}
+/* More options fold */
+#more{margin:4px 0 6px;border-top:.5px solid var(--b1);padding-top:14px}
+#more summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:4px 0 10px}
+#more summary::-webkit-details-marker{display:none}
+#more .more-title{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
+#more .more-title::before{content:'+ ';color:var(--gold)}
+#more[open] .more-title::before{content:'– '}
+#moreSum{font-family:'Fraunces',serif;font-style:italic;font-size:12.5px;color:var(--txt3)}
+#more[open] #moreSum{display:none}
+@media (max-width:620px){
+  .pill{font-size:11px;padding:8px 11px}
+  .cbtn{font-size:10px;padding:9px 6px;letter-spacing:.1em}
+  body.details #badge .bc,body.details #badge .bs{display:none}
+  #breathPhase{top:calc(max(16px,3vh) + 132px)} /* below the band + zone badge */
+}
 </style>
 </head>
 <body>
@@ -201,10 +247,6 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
       </div>
     </div>
     <div class="setup-section"><div class="setup-label">Duration</div><div class="pill-row" id="durRow"></div></div>
-    <div class="setup-section"><div class="setup-label">Breath</div><div class="pill-row" id="breathRow"></div></div>
-    <div class="setup-section"><div class="setup-label">Delivery</div><div class="pill-row" id="modeRow"></div></div>
-    <div class="setup-section"><div class="setup-label">Texture</div><div class="pill-row" id="noiseRow"></div></div>
-    <div class="setup-section"><div class="setup-label">Guidance <span class="opt">so you can practise with eyes closed</span></div><div class="pill-row" id="guideRow"></div></div>
     <div class="setup-section"><div class="setup-label">Heart sensor <span class="opt">optional · real biofeedback</span></div>
       <div class="heart-row"><button class="pill" id="heartBtn">Connect heart sensor</button><span id="heartStatus"></span></div>
       <canvas class="hwave hidden" id="heartWave"></canvas>
@@ -212,12 +254,19 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
       <div class="setup-label" style="margin-top:12px">Hear my heartbeat</div>
       <div class="pill-row" id="heartSoundRow"></div>
     </div>
-    <div class="setup-section"><div class="setup-label">Blind test <span class="opt">is it the beat, or the quiet?</span></div><div class="pill-row" id="blindRow"></div><div class="hint" id="blindHint"></div></div>
-    <div class="setup-section"><div class="setup-label">Intention <span class="opt">optional · what is this session for?</span></div>
-      <div class="pill-row" id="intRow"></div>
-      <input class="itext" id="intText" maxlength="80" placeholder="or write your own…" aria-label="Your own intention">
-    </div>
-    <div class="setup-section"><div class="setup-label">How calm do you feel right now? <span class="opt">optional · 1 tense, 5 serene</span></div><div class="pill-row" id="preRow"></div></div>
+    <details id="more">
+      <summary><span class="more-title">More options</span><span id="moreSum"></span></summary>
+      <div class="setup-section"><div class="setup-label">Breath</div><div class="pill-row" id="breathRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Delivery</div><div class="pill-row" id="modeRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Texture</div><div class="pill-row" id="noiseRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Guidance <span class="opt">so you can practise with eyes closed</span></div><div class="pill-row" id="guideRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Intention <span class="opt">optional · what is this session for?</span></div>
+        <div class="pill-row" id="intRow"></div>
+        <input class="itext" id="intText" maxlength="80" placeholder="or write your own…" aria-label="Your own intention">
+      </div>
+      <div class="setup-section"><div class="setup-label">How calm do you feel right now? <span class="opt">optional · 1 tense, 5 serene</span></div><div class="pill-row" id="preRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Blind test <span class="opt">is it the beat, or the quiet?</span></div><div class="pill-row" id="blindRow"></div><div class="hint" id="blindHint"></div></div>
+    </details>
     <button id="startBtn">BEGIN</button>
     <div class="headphone-note" id="hpNote"></div>
     <div class="links">
@@ -235,7 +284,7 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
 <div id="pausedVeil" class="chrome">PAUSED</div>
 <div id="intentionShow"></div>
 <div id="ctrl" class="chrome fades">
-  <button class="cbtn hidden" id="proofBtn" title="Show the proof (P)">PROOF</button>
+  <button class="cbtn" id="detailsBtn" title="Journey, beat and heart proof (D)">DETAILS</button>
   <button class="cbtn" id="mixBtn" title="Mixer (M)">MIX</button>
   <button class="cbtn" id="zenBtn" title="Hide everything (H)">ZEN</button>
   <button class="cbtn fsbtn" id="fsBtn" title="Full screen (F)">FULL</button>
@@ -428,7 +477,15 @@ let cfg=Object.assign({journey:1,dur:2,breath:0,mode:'binaural',noise:'ocean',cu
 cfg.journey=clamp(cfg.journey|0,0,JOURNEYS.length-1);cfg.dur=clamp(cfg.dur|0,0,DURS.length-1);cfg.breath=clamp(cfg.breath|0,0,BREATHS.length-1);
 let mix=Object.assign({master:0.8,beat:0.6,drone:0.5,noise:0.35,guide:0.6,space:0.45},store.get('spheres.mix',{}));
 let preCalm=0;
-const saveCfg=()=>store.set('spheres.cfg',cfg);
+const saveCfg=()=>{store.set('spheres.cfg',cfg);renderMoreSum();};
+// One-line summary of the folded options, so you can see your choices without opening them.
+function renderMoreSum(){
+  const el=document.getElementById('moreSum');if(!el)return;
+  const parts=[BREATHS[cfg.breath].label+' breath',(MODES.find(m=>m.id===cfg.mode)||MODES[0]).label,
+    (NOISES.find(n=>n.id===cfg.noise)||NOISES[0]).label,(GUIDES.find(g=>g.id===cfg.guide)||GUIDES[0]).label+' guidance'];
+  if(cfg.blind)parts.push('blind test on');
+  el.textContent=parts.join(' · ');
+}
 
 function journeyKeys(j=JOURNEYS[cfg.journey]){return j.keys||[[0,cfg.customHz],[1,cfg.customHz]]}
 function beatAt(p,keys=journeyKeys()){
@@ -705,7 +762,7 @@ async function heartToggle(){
     const v=$('heartVideo');v.srcObject=stream;await v.play();heart.video=v;
     const cv=document.createElement('canvas');cv.width=32;cv.height=24;heart.cx=cv.getContext('2d',{willReadFrequently:true});
     heart.dsp.reset();heart.wave=[];heart.bpm=null;heart.coh=null;heart.rmssd=null;
-    heartSet('nofinger');
+    heartSet('nofinger');heartIdleOff(600);
     const step=()=>{if(!heart.video)return;heartSample();
       if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(step);else setTimeout(step,33);};
     step();
@@ -715,10 +772,17 @@ async function heartToggle(){
   }
 }
 function heartDisconnect(){
+  clearTimeout(heart.idleT);
   try{heart.stream&&heart.stream.getTracks().forEach(t=>t.stop())}catch(e){}
   if(heart.video)heart.video.srcObject=null;
   heart.stream=heart.track=heart.video=null;heart.bpm=heart.coh=heart.rmssd=null;heart.wave=[];
   heartSet('off');
+}
+// Turn the camera off if no session starts within `secs` (saves battery; the torch can get warm).
+function heartIdleOff(secs){
+  clearTimeout(heart.idleT);
+  if(heart.state==='off')return;
+  heart.idleT=setTimeout(()=>{if(!sessionActive&&heart.state!=='off')heartDisconnect();},secs*1000);
 }
 function heartSet(state,msg){heart.state=state;heart.msg=msg||'';if(state!=='ok')heart.zone='none';updateHeartUI();}
 
@@ -784,19 +848,6 @@ function drawPulse(c,x,y,w,h,alpha){
   for(const p of W)if(p.beat){c.beginPath();c.arc(x+(p.t-t0)/4*w,y+h-(p.x-lo)/sp*h,2.2,0,TAU);c.fill();}
   c.globalAlpha=1;
 }
-// Heart rate over the last 60 s: with slow breathing it rises and falls with each breath.
-function drawTachogram(c,x,y,w,h,alpha){
-  const b=heart.dsp.ibis;if(b.length<3)return;
-  const t1=b[b.length-1].t,pts=b.filter(p=>t1-p.t<=60).map(p=>({t:p.t,hr:60000/p.ibi}));if(pts.length<3)return;
-  let lo=Math.min(...pts.map(p=>p.hr)),hi=Math.max(...pts.map(p=>p.hr));const pad=Math.max(2,(hi-lo)*0.15);lo-=pad;hi+=pad;
-  c.globalAlpha=alpha;c.strokeStyle='rgba(240,138,154,.85)';c.lineWidth=1.3;c.beginPath();
-  pts.forEach((p,i)=>{const px=x+w-(t1-p.t)/60*w,py=y+h-(p.hr-lo)/(hi-lo)*h;i?c.lineTo(px,py):c.moveTo(px,py);});
-  c.stroke();
-  c.fillStyle='rgba(184,180,175,.4)';c.font='8px DM Mono, monospace';
-  c.fillText(Math.round(hi),x+w+4,y+7);c.fillText(Math.round(lo),x+w+4,y+h);
-  c.globalAlpha=1;
-}
-
 // ─── GUIDANCE: breath tones + optional voice ─────────────────────
 let voiceCache=null;
 function pickVoice(){
@@ -1008,7 +1059,7 @@ async function startSession(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
   if(cfg.guide==='voice'&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
   lastCueKey=null;heart.hrLog=[];heart.cohLog=[];
-  Object.assign(heart,{zoneTime:0,cohSeries:[],syncLog:[],lastSeriesEl:-99,lastChime:-999,saidZone:false});proofOpen=false;
+  Object.assign(heart,{zoneTime:0,cohSeries:[],syncLog:[],lastSeriesEl:-99,lastChime:-999,saidZone:false});setDetails(false);clearTimeout(heart.idleT);
   sessionIntention=$('intText').value.trim()||(pickedIntention>=0?INTENTIONS[pickedIntention]:'');
   A=buildAudio();
   try{await A.ctx.resume()}catch(e){}
@@ -1077,7 +1128,6 @@ function updateSessionText(el){
   $('timer').textContent=fmt(sessionDur-el);
   // Heart zone readout
   const bz=$('bZone'),hasHeart=heart.state!=='off';
-  $('proofBtn').classList.toggle('hidden',!hasHeart);
   if(!hasHeart){bz.textContent='';bz.className='bz';}
   else{
     const z=heart.zone,c=heart.coh;
@@ -1109,7 +1159,7 @@ function completeSession(){
   else if(window.speechSynthesis)speechSynthesis.cancel();
   closeAudio(a,fade+9);A=null;
   try{wakeLock?.release();wakeLock=null}catch(e){}
-  document.body.classList.remove('in-session','idle','zen');$('mixer').classList.remove('open');$('mixBtn').classList.remove('on');
+  document.body.classList.remove('in-session','idle','zen');setDetails(false);$('mixer').classList.remove('open');$('mixBtn').classList.remove('on');
   $('pausedVeil').classList.remove('on');
 
   // Heart summary: average heart rate, and coherence after the first minute (it needs ~30–60 s to build).
@@ -1124,7 +1174,7 @@ function completeSession(){
     cohSeries:heart.cohSeries.length?heart.cohSeries.filter((_,i)=>i%2===0):null}; // every ~10 s keeps the journal small
   if(el>=30){const J=store.get('spheres.journal',[]);J.push(currentEntry);store.set('spheres.journal',J.slice(-500));}
   else currentEntry=null;
-  if(heart.state!=='off')heartDisconnect(); // turn the camera (and flash) off
+  heartIdleOff(180); // keep the sensor ready for "Again"; switch the camera (and flash) off after 3 idle minutes
   $('intentionShow').classList.remove('on');
   // Reflection note: saved into this session's journal entry as you type.
   const note=$('note');note.value='';$('noteSaved').textContent='';note.classList.toggle('hidden',!currentEntry);
@@ -1204,10 +1254,15 @@ function drawCurve(cv,keys,prog){
 }
 function plotJourney(c,x,y,w,h,keys,prog,alpha){
   const lo=Math.log(1),hi=Math.log(48),Y=f=>y+h-(Math.log(clamp(f,1,48))-lo)/(hi-lo)*h;
+  // Shade every band; label only the bands this journey passes through, skipping any that would crowd.
+  const fs=keys.map(k=>k[1]),fMin=Math.min(...fs),fMax=Math.max(...fs);let lastLabelY=-99;
   BANDS.forEach(b=>{
     const y1=Y(Math.min(b.hi,48)),y2=Y(Math.max(b.lo,1));
     c.fillStyle=b.hex;c.globalAlpha=0.05*alpha;c.fillRect(x,y1,w,y2-y1);
-    c.globalAlpha=0.35*alpha;c.font='8px DM Mono, monospace';c.fillText(b.name.toUpperCase(),x+4,Math.min(y2-3,y+h-2));
+    if(b.hi>fMin&&b.lo<=fMax){
+      const ly=clamp((y1+y2)/2+3,y+9,y+h-2);
+      if(Math.abs(ly-lastLabelY)>=10){c.globalAlpha=0.45*alpha;c.font='9px DM Mono, monospace';c.fillText(b.name.toUpperCase(),x+4,ly);lastLabelY=ly;}
+    }
   });
   c.globalAlpha=alpha;c.lineWidth=1.5;
   const g=c.createLinearGradient(x,0,x+w,0);
@@ -1234,6 +1289,7 @@ function buildSetup(){
   buildPills('guideRow',GUIDES,Math.max(0,GUIDES.findIndex(g=>g.id===cfg.guide)),i=>{cfg.guide=GUIDES[i].id;saveCfg();if(cfg.guide==='voice')pickVoice();});
   buildPills('blindRow',BLINDS,cfg.blind?1:0,i=>{cfg.blind=BLINDS[i].id;saveCfg();renderJourneyInfo()});
   $('heartBtn').onclick=heartToggle;updateHeartUI();
+  const more=$('more');more.open=!!store.get('spheres.moreOpen',false);more.ontoggle=()=>store.set('spheres.moreOpen',more.open);renderMoreSum();
   buildPills('heartSoundRow',[{label:'On',sub:'soft pulse with each beat'},{label:'Off'}],cfg.heartSound?0:1,i=>{cfg.heartSound=i===0;saveCfg()});
   buildPills('intRow',INTENTIONS.map(l=>({label:l})),-1,i=>{pickedIntention=pickedIntention===i?-1:i;selectPills('intRow',pickedIntention);if(pickedIntention>=0)$('intText').value='';});
   $('intText').oninput=()=>{if($('intText').value.trim()){pickedIntention=-1;selectPills('intRow',-1);}};
@@ -1247,7 +1303,7 @@ function buildSetup(){
   $('fsGate').onclick=toggleFS;$('fsBtn').onclick=toggleFS;updateFSButtons();$('endBtn').onclick=completeSession;$('pauseBtn').onclick=togglePause;
   $('againBtn').onclick=returnToSetup;
   $('mixBtn').onclick=()=>{$('mixer').classList.toggle('open');$('mixBtn').classList.toggle('on')};
-  $('proofBtn').onclick=()=>{proofOpen=!proofOpen;$('proofBtn').classList.toggle('on',proofOpen);poke();};
+  $('detailsBtn').onclick=()=>setDetails(!detailsOpen);
   $('zenBtn').onclick=()=>document.body.classList.add('zen');
   $('hpCheck').onclick=headphoneCheck;
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='journal')renderJournal();$(b.dataset.open).classList.add('open')});
@@ -1368,39 +1424,45 @@ let hud,hctx;
 function sizeHUD(){hud=$('hud');hctx=hud.getContext('2d');hud.width=innerWidth*DPR;hud.height=innerHeight*DPR;hud.style.width=innerWidth+'px';hud.style.height=innerHeight+'px';}
 let hudAlpha=0;
 // ─── PROOF: is the heart resonating with the breath? ─────────────
-let proofOpen=false;
+let detailsOpen=false;
+function setDetails(on){
+  detailsOpen=on;document.body.classList.toggle('details',on);
+  const b=$('detailsBtn');if(b)b.classList.toggle('on',on);
+  poke();
+}
 // Coherence across a whole session, on a log-ish scale with the three zones shaded.
 function drawCohSeries(cv,series,dur){
   const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
   cv.width=w*DPR;cv.height=h*DPR;const c=cv.getContext('2d');c.scale(DPR,DPR);
   const top=Math.min(12,Math.max(8,...series.map(s=>s[1]))),Y=v=>h-12-Math.log(1+Math.min(v,top))/Math.log(1+top)*(h-20);
   [[0,1,'rgba(184,180,175,.05)','LOW'],[1,3,'rgba(240,138,154,.07)','MEDIUM'],[3,top,'rgba(232,201,136,.10)','IN THE ZONE']].forEach(([a,b,col,lab])=>{
-    c.fillStyle=col;c.fillRect(0,Y(b),w,Y(a)-Y(b));c.fillStyle='rgba(184,180,175,.4)';c.font='8px DM Mono, monospace';c.fillText(lab,4,Y(b)+10);
+    c.fillStyle=col;c.fillRect(0,Y(b),w,Y(a)-Y(b));c.fillStyle='rgba(184,180,175,.4)';c.font='10px DM Mono, monospace';c.fillText(lab,4,Y(b)+10);
   });
   const g=c.createLinearGradient(0,h,0,0);g.addColorStop(0,'#F08A9A');g.addColorStop(1,'#E8C988');
   c.strokeStyle=g;c.lineWidth=1.8;c.beginPath();
   series.forEach(([e,v],i)=>{const px=e/dur*w,py=Y(v);i?c.lineTo(px,py):c.moveTo(px,py);});c.stroke();
   c.fillStyle='rgba(184,180,175,.45)';c.fillText('0:00',2,h-1);c.fillText(fmt(dur),w-30,h-1);
 }
-function drawProof(c,W,H,yB,narrow){
-  const pw=Math.min(640,W-32),ph=narrow?300:212,x=(W-pw)/2,top=yB-ph-(narrow?4:46);
+function drawProof(c,x,top,pw,ph,narrow){
   c.globalAlpha=hudAlpha;
   c.fillStyle='rgba(4,4,12,.78)';c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=0.5;
   c.beginPath();if(c.roundRect)c.roundRect(x,top,pw,ph,12);else c.rect(x,top,pw,ph);c.fill();c.stroke();
   const pad=16,ix=x+pad,iw=pw-pad*2;
-  c.font='9px DM Mono, monospace';c.fillStyle='rgba(232,201,136,.85)';
+  c.font='11px DM Mono, monospace';c.fillStyle='rgba(232,201,136,.85)';
   c.fillText('PROOF · IS YOUR HEART RESONATING WITH YOUR BREATH?',ix,top+20);
   const b=heart.dsp.ibis,coh=heart.coh,bh=breathHz();
   if(b.length<15||heart.elOffset==null){
     c.fillStyle='rgba(184,180,175,.6)';c.font='italic 13px Fraunces, serif';
-    c.fillText('Collecting your heart rhythm… this needs 30–60 seconds of steady pulse.',ix,top+56);
+    c.fillText(heart.state==='ok'||heart.state==='searching'?'Collecting your heart rhythm… this needs 30–60 seconds of steady pulse.':heartLine(),ix,top+56,iw);
+    if(heart.wave.length>2)drawPulse(c,ix,top+76,iw,40,hudAlpha*0.9);
     c.globalAlpha=1;return;
   }
   // Left (or top on phones): heart rate vs the breath guide, last 60 s
   const lw=narrow?iw:iw*0.58,lh=narrow?92:104,ly=top+44;
   const t1=b[b.length-1].t,t0=t1-60,pts=b.filter(p=>p.t>=t0).map(p=>({t:p.t-p.ibi/2000,hr:60000/p.ibi}));
-  c.fillStyle='rgba(184,180,175,.5)';c.font='8px DM Mono, monospace';
-  c.fillText('HEART RATE',ix,ly-6);c.fillStyle='rgba(232,201,136,.7)';c.fillText('· BREATH GUIDE · LAST 60 s',ix+62,ly-6);
+  c.fillStyle='rgba(184,180,175,.5)';c.font='10px DM Mono, monospace';
+  c.fillText('HEART RATE',ix,ly-6);const hrW=c.measureText('HEART RATE ').width;
+  c.fillStyle='rgba(232,201,136,.7)';c.fillText('· BREATH GUIDE · LAST 60 s',ix+hrW,ly-6,lw-hrW);
   if(bh){
     c.strokeStyle='rgba(232,201,136,.55)';c.lineWidth=1.2;c.beginPath();
     for(let i=0;i<=160;i++){const tt=t0+i/160*60,v=breathAt(tt-heart.elOffset).level,px=ix+i/160*lw,py=ly+lh-v*lh;i?c.lineTo(px,py):c.moveTo(px,py);}
@@ -1415,7 +1477,7 @@ function drawProof(c,W,H,yB,narrow){
   }
   // Right (or below): the heart-rhythm spectrum, with your breathing pace marked
   const sx=narrow?ix:ix+lw+22,sw=narrow?iw:iw-lw-22,sy=narrow?ly+lh+30:ly,sh=narrow?60:lh;
-  c.fillStyle='rgba(184,180,175,.5)';c.fillText('HEART RHYTHM SPECTRUM · BREATHS / MIN',sx,sy-6);
+  c.fillStyle='rgba(184,180,175,.5)';c.fillText('HEART RHYTHM · BREATHS/MIN',sx,sy-6,sw);
   if(coh){
     const kMax=Math.floor(0.4/coh.df),Pm=Math.max(...coh.P.slice(1,kMax+1))||1,bw=sw/kMax;
     const onPace=bh&&Math.abs(coh.peakHz-bh)<=0.025;
@@ -1442,7 +1504,7 @@ function drawProof(c,W,H,yB,narrow){
 function drawHUD(dt){
   const c=hctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,hud.width,hud.height);
   const body=document.body.classList;
-  const target=sessionActive&&!body.contains('zen')?(body.contains('idle')&&!proofOpen?0.0:1):0;
+  const target=sessionActive&&!body.contains('zen')?(body.contains('idle')&&!detailsOpen?0.0:1):0;
   hudAlpha=lerp(hudAlpha,target,1-Math.exp(-dt*2.5));
   const ringA=sessionActive&&!body.contains('zen')?1:0;
   c.scale(DPR,DPR);
@@ -1467,9 +1529,15 @@ function drawHUD(dt){
   const narrow=W<620;
   const pw=narrow?W-32:Math.min(260,W*0.42),x=Math.max(16,W*0.022),yB=H-Math.max(16,H*0.03)-(narrow?50:0);
   const el=elapsed(),prog=el/sessionDur;
-  if(proofOpen&&heart.state!=='off'){drawProof(c,W,H,yB,narrow);c.globalAlpha=1;return;}
+  if(!detailsOpen){c.globalAlpha=1;return;} // calm by default: just the breath ring; DETAILS shows the instruments
+  // With the heart sensor on, the proof panel sits beside the journey when there is room, otherwise above it.
+  if(heart.state!=='off'){
+    const ph=narrow?300:212,room=W-(x+pw)-40;
+    if(room>=520){const px=x+pw+24,ppw=Math.min(640,W-px-16);drawProof(c,px,yB-ph-46,ppw,ph,false);}
+    else{const ppw=Math.min(640,W-32);drawProof(c,(W-ppw)/2,yB-132-ph-14,ppw,ph,narrow);}
+  }
   c.globalAlpha=hudAlpha;
-  c.font='8px DM Mono, monospace';c.fillStyle='rgba(184,180,175,.45)';
+  c.font='10px DM Mono, monospace';c.fillStyle='rgba(184,180,175,.45)';
   c.fillText('JOURNEY · '+fmt(el)+' / '+fmt(sessionDur),x,yB-120);
   plotJourney(c,x,yB-112,pw,48,journeyKeys(),prog,hudAlpha*0.9);
   // Scope: the real beat envelope over a 1-second window, scrolling in real time.
@@ -1494,22 +1562,6 @@ function drawHUD(dt){
     const px=x+i/steps*pw,py=sy+sh/2+v*sh/2;i?c.lineTo(px,py):c.moveTo(px,py);
   }
   c.stroke();c.globalAlpha=1;
-  // Heart panel: live pulse + 60 s heart-rate trace (bottom-right; stacked above the journey on phones)
-  if(heart.state!=='off'){
-    const hw=narrow?pw:Math.min(240,W*0.3);
-    const hx=narrow?x:W-hw-Math.max(16,W*0.022)-18;
-    const hyB=narrow?yB-142:yB-50, top=hyB-96;
-    c.globalAlpha=hudAlpha;c.font='8px DM Mono, monospace';
-    c.fillStyle=heart.state==='ok'?'rgba(240,138,154,.75)':'rgba(184,180,175,.5)';
-    c.fillText(('HEART · '+heartLine()).toUpperCase().slice(0,64),hx,top);
-    drawPulse(c,hx,top+8,hw,22,hudAlpha*0.9);
-    if(heart.dsp.ibis.length>=3){
-      c.globalAlpha=hudAlpha;c.fillStyle='rgba(184,180,175,.45)';
-      c.fillText('HEART RATE · LAST 60 s',hx,top+48);
-      drawTachogram(c,hx,top+56,hw,34,hudAlpha*0.9);
-    }
-    c.globalAlpha=1;
-  }
 }
 
 // ─── FRAME LOOP ──────────────────────────────────────────────────
@@ -1589,7 +1641,7 @@ function frame(now){
 let idleT=null;
 function poke(){
   document.body.classList.remove('idle');clearTimeout(idleT);
-  idleT=setTimeout(()=>{if(sessionActive&&!$('mixer').classList.contains('open')&&!proofOpen)document.body.classList.add('idle')},4500);
+  idleT=setTimeout(()=>{if(sessionActive&&!$('mixer').classList.contains('open')&&!detailsOpen)document.body.classList.add('idle')},4500);
 }
 ['mousemove','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,()=>{poke();if(document.body.classList.contains('zen')&&ev!=='mousemove')document.body.classList.remove('zen')},{passive:true}));
 addEventListener('keydown',e=>{
@@ -1598,7 +1650,7 @@ addEventListener('keydown',e=>{
   if(document.querySelector('.panel.open')){if(e.key==='Escape')document.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));return;}
   if(e.key===' '){e.preventDefault();if(sessionActive)togglePause();else if(!$('complete').classList.contains('show')){enterFS();startSession();}}
   else if(e.key==='f'||e.key==='F')toggleFS();
-  else if((e.key==='p'||e.key==='P')&&sessionActive&&heart.state!=='off')$('proofBtn').click();
+  else if(/^[dDpPiI]$/.test(e.key)&&sessionActive)setDetails(!detailsOpen);
   else if(e.key==='Escape'&&sessionActive)completeSession();
   else if((e.key==='h'||e.key==='H')&&sessionActive)document.body.classList.toggle('zen');
   else if((e.key==='m'||e.key==='M')&&sessionActive)$('mixBtn').click();
