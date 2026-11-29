@@ -39,6 +39,13 @@ button{font-family:inherit}
 #gate .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:200;font-size:clamp(10px,1.2vw,13px);letter-spacing:.52em;margin-right:-.52em;color:var(--txt2);text-transform:uppercase;opacity:0;animation:fi 2s .4s ease forwards;margin:6px 0 26px}
 @keyframes fi{to{opacity:1}}
 
+#intro{max-width:min(90vw,560px);text-align:center;margin:-10px 0 22px;opacity:0;animation:fi 1.6s .55s ease forwards}
+#intro p{font-family:'Fraunces',serif;font-weight:300;font-size:14px;line-height:1.6;color:var(--txt2);margin:0}
+#intro .lead{font-style:italic;font-size:17px;color:var(--txt);margin-bottom:8px}
+#intro .steps{display:flex;justify-content:center;gap:10px;margin-top:12px;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+#intro .steps span+span::before{content:'·';margin-right:10px;color:var(--txt3)}
+@media (max-width:620px){#intro p{font-size:13px}#intro .lead{font-size:15px}#setup{max-height:46vh}#gate h1{font-size:30px}#gate .sub{margin-bottom:16px}#fsGate{display:none!important}}
+@media (max-height:760px){#intro p:not(.lead){display:none}} /* short screens: keep just the lead line and steps */
 #quick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-8px 0 20px;opacity:0;animation:fi 1.5s .7s ease forwards}
 #quickBtn{padding:15px 46px;border:1px solid rgba(200,169,110,.45);background:linear-gradient(180deg,rgba(200,169,110,.14),rgba(200,169,110,.04));color:var(--gold2);
   font-family:'Cinzel',serif;font-size:13px;letter-spacing:.3em;cursor:pointer;transition:all .5s;border-radius:2px;box-shadow:0 0 40px rgba(200,169,110,.1)}
@@ -231,6 +238,11 @@ body.details #badge .bs,body.details #badge .bc{display:block}
 <div id="gate">
   <h1>SPHERES</h1>
   <div class="sub">Meditate</div>
+  <div id="intro">
+    <p class="lead">Put on headphones, follow the breath, and let your body settle.</p>
+    <p>Binaural beats set a slow rhythm in your ears. The sphere paces your breathing to about six breaths a minute, the pace at which your heartbeat starts to rise and fall with each breath. Rest a fingertip on your phone's camera and SPHERES shows you, live, when breath and heart are in sync.</p>
+    <div class="steps"><span>Listen</span><span>Breathe</span><span>Sync</span></div>
+  </div>
   <div id="quick">
     <button id="quickBtn">QUICK START</button>
     <div id="quickSub"></div>
