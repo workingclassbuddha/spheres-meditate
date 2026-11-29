@@ -92,6 +92,7 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
 #breathPhase{top:max(18px,3.5vh);left:50%;transform:translateX(-50%);font-family:'Cinzel',serif;font-size:clamp(13px,2.1vw,22px);letter-spacing:.4em;margin-right:-.4em;color:rgba(237,233,224,.42);text-transform:uppercase;pointer-events:none!important;transition:color 1.2s,opacity 1.2s;text-align:center;white-space:nowrap}
 #breathPhase small{display:block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;margin-top:8px;color:rgba(184,180,175,.3)}
 #timer{bottom:max(18px,3vh);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.32em;color:rgba(184,180,175,.45);pointer-events:none!important}
+@media (max-width:960px){#timer{bottom:calc(max(18px,3vh) + 46px)}} /* lift clear of the control row on tablets */
 #badge{top:max(16px,3vh);left:max(16px,2.2vw);pointer-events:none!important;max-width:280px}
 #badge .bn{font-family:'Cinzel',serif;font-size:clamp(15px,1.8vw,20px);letter-spacing:.3em;color:var(--band);transition:color 1.5s;text-shadow:0 0 30px currentColor}
 #badge .bh{font-size:11px;letter-spacing:.12em;color:var(--txt2);margin-top:6px}
@@ -1002,6 +1003,10 @@ async function startSession(){
   if(sessionActive)return;
   sessionDur=DURS[cfg.dur]*60;
   sessionControl=!!cfg.blind&&cfg.mode==='binaural'&&Math.random()<0.5; // coin flip, revealed only at the end
+  // iOS/iPadOS: play even with the ringer on silent (Safari 17+), and unlock speech while we still
+  // have the tap, since Safari only allows speech that starts from a user gesture.
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  if(cfg.guide==='voice'&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
   lastCueKey=null;heart.hrLog=[];heart.cohLog=[];
   Object.assign(heart,{zoneTime:0,cohSeries:[],syncLog:[],lastSeriesEl:-99,lastChime:-999,saidZone:false});proofOpen=false;
   sessionIntention=$('intText').value.trim()||(pickedIntention>=0?INTENTIONS[pickedIntention]:'');
