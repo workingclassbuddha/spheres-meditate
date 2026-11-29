@@ -2,7 +2,7 @@
 
 **A binaural meditation instrument with breath guidance and heart-coherence biofeedback.**
 
-**Open it:** https://workingclassbuddha.github.io/spheres-meditate/ (installable on phone and desktop, and works offline after the first visit).
+**Open it:** https://meditate.constraintdynamics.org/ (installable on phone and desktop, and works offline after the first visit).
 
 SPHERES pairs research-grounded binaural and isochronic beats with a guided breath and a WebGL sphere that shows the brainwave band the sound is presenting. It is a wellness and creative tool, not a medical device. It says plainly what the evidence does and does not support.
 
