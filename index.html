@@ -137,6 +137,14 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
 .kpi .v{font-family:'Cinzel',serif;font-size:22px;color:var(--gold2)}
 .kpi .l{font-size:8px;letter-spacing:.22em;color:var(--txt3);text-transform:uppercase;margin-top:6px}
 .muted{color:var(--txt3)!important;font-size:11px!important}
+#badge .bz{margin-top:12px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;transition:color 1.2s,text-shadow 1.2s}
+#badge .bz.high{color:var(--gold2);text-shadow:0 0 18px rgba(232,201,136,.7)}
+#badge .bz.medium{color:#F08A9A}
+#badge .bz.low,#badge .bz.none{color:var(--txt3)}
+#badge .bz small{display:block;font-size:8.5px;letter-spacing:.12em;text-transform:none;color:var(--txt3);margin-top:4px;text-shadow:none}
+#proofChart{position:static;display:block;width:min(86vw,460px);height:110px;margin:4px auto 6px}
+#proofSum{font-size:10px;letter-spacing:.1em;color:var(--txt2);line-height:1.8;margin-bottom:14px;max-width:min(86vw,520px)}
+#proofSum b{color:var(--gold2);font-weight:400}
 .heart-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #heartStatus{font-size:10.5px;letter-spacing:.06em;color:var(--txt2)}
 #heartStatus.ok{color:#F08A9A}
@@ -199,7 +207,9 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
     <div class="setup-section"><div class="setup-label">Heart sensor <span class="opt">optional · real biofeedback</span></div>
       <div class="heart-row"><button class="pill" id="heartBtn">Connect heart sensor</button><span id="heartStatus"></span></div>
       <canvas class="hwave hidden" id="heartWave"></canvas>
-      <div class="hint" id="heartHint">Your phone's camera reads your pulse through a fingertip, the way pulse-oximeter apps do. The sphere then responds to your real heart rhythm. Video never leaves this device and is never stored.</div>
+      <div class="hint" id="heartHint">Your phone's camera reads your pulse through a fingertip, the way pulse-oximeter apps do. The sound and the sphere then respond to your real heart rhythm, and SPHERES tells you when you reach the zone. Video never leaves this device and is never stored.</div>
+      <div class="setup-label" style="margin-top:12px">Hear my heartbeat</div>
+      <div class="pill-row" id="heartSoundRow"></div>
     </div>
     <div class="setup-section"><div class="setup-label">Blind test <span class="opt">is it the beat, or the quiet?</span></div><div class="pill-row" id="blindRow"></div><div class="hint" id="blindHint"></div></div>
     <div class="setup-section"><div class="setup-label">Intention <span class="opt">optional · what is this session for?</span></div>
@@ -218,12 +228,13 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
   </div>
 </div>
 
-<div id="badge" class="chrome fades"><div class="bn" id="bName">ALPHA</div><div class="bh" id="bHz"></div><div class="bs" id="bState"></div><div class="bc" id="bCarrier"></div></div>
+<div id="badge" class="chrome fades"><div class="bn" id="bName">ALPHA</div><div class="bh" id="bHz"></div><div class="bs" id="bState"></div><div class="bc" id="bCarrier"></div><div class="bz" id="bZone"></div></div>
 <div id="breathPhase" class="chrome"></div>
 <div id="timer" class="chrome fades"></div>
 <div id="pausedVeil" class="chrome">PAUSED</div>
 <div id="intentionShow"></div>
 <div id="ctrl" class="chrome fades">
+  <button class="cbtn hidden" id="proofBtn" title="Show the proof (P)">PROOF</button>
   <button class="cbtn" id="mixBtn" title="Mixer (M)">MIX</button>
   <button class="cbtn" id="zenBtn" title="Hide everything (H)">ZEN</button>
   <button class="cbtn fsbtn" id="fsBtn" title="Full screen (F)">FULL</button>
@@ -243,6 +254,8 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
   <h2>SESSION COMPLETE</h2>
   <div class="stat" id="compStat"></div>
   <div id="compBands"></div>
+  <canvas id="proofChart" class="hidden"></canvas>
+  <div id="proofSum" class="hidden"></div>
   <div class="setup-label">How calm do you feel now?</div>
   <div class="pill-row" id="postRow"></div>
   <div id="compDelta"></div>
@@ -298,6 +311,16 @@ body.zen .chrome{opacity:0!important;pointer-events:none!important}
     <li><b>Coherence</b>: how much of your heart rhythm's variation sits in one slow, breath-paced wave (0.04–0.26 Hz), compared with everything else. Low under 1, medium 1–3, high above 3.</li>
   </ul>
   <p>Heart-rate-variability biofeedback has the strongest evidence of anything in this app. A meta-analysis of 24 studies found a large reduction in stress and anxiety (g ≈ 0.83) <a href="https://www.cambridge.org/core/journals/psychological-medicine/article/effect-of-heart-rate-variability-biofeedback-training-on-stress-and-anxiety-a-metaanalysis/A839E9C968E54774DF5C8FB186764EF0" target="_blank" rel="noopener">(Goessl, Curtiss &amp; Hofmann, 2017)</a>. Phone-camera readings at rest agree well with ECG for heart rate and RMSSD <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4309304/" target="_blank" rel="noopener">(Peng et al., 2015)</a>, but movement and finger pressure cause errors, so keep still and press lightly. This is a wellness tool, not a medical measurement.</p>
+
+  <h4>The zone, and the proof</h4>
+  <p>SPHERES says you are <em>in the zone</em> only when two things are true at once: coherence is 3 or higher, and your heart rhythm's strongest wave sits at the pace you are breathing. Together they are the signature of resonance, your heart and breath moving as one system. You hear it as a warm harmony that opens in the drone. You see it as the sphere warming to gold and its rings smoothing. A soft chime marks the moment you arrive.</p>
+  <p>The <b>PROOF</b> view shows the evidence live:</p>
+  <ul>
+    <li>Your heart rate (pink) over the breath guide (gold). In resonance the pink line rises a moment after each inhale and falls with each exhale.</li>
+    <li>The spectrum of your heart rhythm. In resonance one tall bar stands on the gold "your breath" marker.</li>
+    <li>Breath–heart sync: how closely heart rate follows the guide, allowing for the natural delay.</li>
+  </ul>
+  <p>After the session you get a chart of coherence over time, minutes in the zone, and average sync. These thresholds follow common HRV-coherence practice, and they are a guide, not a diagnosis.</p>
 
   <h4>Testing it on yourself</h4>
   <p>Expectation is powerful: feeling calmer after a session does not show that the beat did it. With Blind test on, a coin flip makes about half your binaural sessions controls. Both ears hear the same tone, so there is no beat. Everything else is identical, including what the screen shows, and you learn which it was only after you rate your calm. Over many sessions, the Journal compares beat sessions with controls and tells you plainly whether it can see a difference.</p>
@@ -400,7 +423,7 @@ const OUTRO=`Let your breath find its own rhythm again. When you are ready, open
 const INTENTIONS=['Release tension','Find clarity','Deepen presence','Process emotion','Cultivate stillness','Restore energy','Sleep well','Focus'];
 let pickedIntention=-1,sessionIntention='';
 
-let cfg=Object.assign({journey:1,dur:2,breath:0,mode:'binaural',noise:'ocean',customHz:8,guide:'tones',blind:false},store.get('spheres.cfg',{}));
+let cfg=Object.assign({journey:1,dur:2,breath:0,mode:'binaural',noise:'ocean',customHz:8,guide:'tones',blind:false,heartSound:true},store.get('spheres.cfg',{}));
 cfg.journey=clamp(cfg.journey|0,0,JOURNEYS.length-1);cfg.dur=clamp(cfg.dur|0,0,DURS.length-1);cfg.breath=clamp(cfg.breath|0,0,BREATHS.length-1);
 let mix=Object.assign({master:0.8,beat:0.6,drone:0.5,noise:0.35,guide:0.6,space:0.45},store.get('spheres.mix',{}));
 let preCalm=0;
@@ -442,12 +465,13 @@ let renderPR=Math.min(DPR,1.5); // WebGL pixel ratio; lowered automatically if f
 
 function initGL(){
   scene=new THREE.Scene();
-  cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,2000);
+  cam=new THREE.PerspectiveCamera(42,(innerWidth||1)/(innerHeight||1),1,2000);
   cam.position.set(0,0,420);
   ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,alpha:false,powerPreference:'high-performance'});
   ren.setPixelRatio(renderPR);ren.setSize(innerWidth,innerHeight);ren.setClearColor(0x010208);
   buildParticles();buildStars();buildBloom();
   addEventListener('resize',()=>{
+    if(!innerWidth||!innerHeight)return; // hidden or collapsed: keep the last good size
     cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);
     const w=innerWidth*renderPR,h=innerHeight*renderPR;
     rtFull.setSize(w,h);rtBright.setSize(w>>2,h>>2);rtBlurH.setSize(w>>2,h>>2);rtBlurV.setSize(w>>3,h>>3);rtBloomWide.setSize(w>>3,h>>3);
@@ -619,7 +643,7 @@ class HeartDSP{
     let kp=kLo;for(let k=kLo;k<=kHi;k++)if(P[k]>P[kp])kp=k;
     const peak=P[kp-1]+P[kp]+P[kp+1];
     let total=0;for(let k=1;k<=Math.floor(0.4/df);k++)total+=P[k];
-    return{ratio:peak/Math.max(total-peak,1e-9),peakHz:kp*df};
+    return{ratio:peak/Math.max(total-peak,1e-9),peakHz:kp*df,P,df,kp};
   }
 }
 function median(a){const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
@@ -628,7 +652,44 @@ const cohNorm=r=>clamp(Math.log(1+r)/Math.log(1+6),0,1); // 0 incoherent … 1 s
 
 // ─── HEART SENSOR (camera) ───────────────────────────────────────
 const heart={state:'off',msg:'',dsp:new HeartDSP(),stream:null,track:null,video:null,cx:null,torch:false,chan:0,
-  bpm:null,coh:null,rmssd:null,lastBeatT:0,lastCohT:0,pulse:0,wave:[],hrLog:[],cohLog:[]};
+  bpm:null,coh:null,rmssd:null,lastBeatT:0,lastCohT:0,pulse:0,wave:[],hrLog:[],cohLog:[],
+  // heart sync: zone, breath–heart sync, and the per-session record used as proof
+  zone:'none',sync:null,elOffset:null,zoneTime:0,cohSeries:[],syncLog:[],lastSeriesEl:-99,lastChime:-999,saidZone:false};
+
+// Breathing pace of the current pattern in Hz (null for free breathing).
+function breathHz(){const b=BREATHS[cfg.breath];return b.phases?1/b.phases.reduce((a,x)=>a+x[1],0):null}
+function pearson(x,y){
+  const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i];}mx/=n;my/=n;
+  let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){const a=x[i]-mx,b=y[i]-my;sxy+=a*b;sxx+=a*a;syy+=b*b;}
+  return sxx&&syy?sxy/Math.sqrt(sxx*syy):0;
+}
+// Breath–heart sync: how closely heart rate follows the breath guide over the last minute.
+// Heart rate normally rises a moment after you breathe in, so the best match over a 0–5 s lag is used.
+function computeSync(){
+  if(heart.elOffset==null||!breathHz())return null;
+  const b=heart.dsp.ibis;if(b.length<15)return null;
+  const t1=b[b.length-1].t,pts=b.filter(p=>t1-p.t<=60);if(pts.length<15)return null;
+  const hr=pts.map(p=>60000/p.ibi);let best={r:-1,lag:0};
+  for(let lag=0;lag<=5;lag+=0.25){
+    const br=pts.map(p=>breathAt(p.t-p.ibi/2000-heart.elOffset-lag).level);
+    const r=pearson(hr,br);if(r>best.r)best={r,lag};
+  }
+  return best;
+}
+// In the zone = strong coherence AND the heart's rhythm peaking at your breathing pace (resonance).
+function zoneOf(){
+  if(heart.state!=='ok'||!heart.coh)return 'none';
+  const r=heart.coh.ratio,bh=breathHz(),onPace=bh==null||Math.abs(heart.coh.peakHz-bh)<=0.025;
+  return r>=3&&onPace?'high':r>=1?'medium':'low';
+}
+function onZoneChange(z){
+  if(!sessionActive||paused)return;
+  const now=performance.now()/1000;
+  if(z==='high'&&now-heart.lastChime>45){
+    heart.lastChime=now;zoneChime();
+    if(!heart.saidZone){heart.saidZone=true;speak(`You're in the zone. Stay with this rhythm.`,{interrupt:false});}
+  }
+}
 
 async function heartToggle(){
   if(heart.state!=='off'&&heart.state!=='error'){heartDisconnect();return;}
@@ -658,7 +719,7 @@ function heartDisconnect(){
   heart.stream=heart.track=heart.video=null;heart.bpm=heart.coh=heart.rmssd=null;heart.wave=[];
   heartSet('off');
 }
-function heartSet(state,msg){heart.state=state;heart.msg=msg||'';updateHeartUI();}
+function heartSet(state,msg){heart.state=state;heart.msg=msg||'';if(state!=='ok')heart.zone='none';updateHeartUI();}
 
 function heartSample(){
   const v=heart.video;if(!v||!v.videoWidth)return;
@@ -676,15 +737,20 @@ function heartIngest(r,g,b,t){
   const beat=heart.dsp.push(t,heart.chan?g:r);
   const s=heart.dsp.s;heart.wave.push({t,x:s.length?s[s.length-1].x:0,beat});
   while(heart.wave.length&&t-heart.wave[0].t>4)heart.wave.shift();
-  if(beat){heart.pulse=1;heart.lastBeatT=t;}
+  if(beat){heart.pulse=1;heart.lastBeatT=t;if(sessionActive)heartThump();}
   heart.bpm=heart.dsp.hr();
   if(heart.state==='searching'&&heart.bpm)heartSet('ok');
   else if(heart.state==='ok'&&t-heart.lastBeatT>3){heart.bpm=null;heartSet('searching');}
   if(t-heart.lastCohT>1){
     heart.lastCohT=t;heart.coh=heart.dsp.coherence();heart.rmssd=heart.dsp.rmssd();
+    heart.sync=computeSync();
+    const z=zoneOf();if(z!==heart.zone){heart.zone=z;onZoneChange(z);}
     if(sessionActive&&!paused&&heart.state==='ok'){
       if(heart.bpm)heart.hrLog.push(heart.bpm);
       if(heart.coh)heart.cohLog.push(heart.coh.ratio);
+      if(heart.sync)heart.syncLog.push(heart.sync.r);
+      const el=elapsed();
+      if(heart.coh&&el-heart.lastSeriesEl>=5){heart.lastSeriesEl=el;heart.cohSeries.push([Math.round(el),+heart.coh.ratio.toFixed(2)]);}
     }
     updateHeartUI();
   }
@@ -761,6 +827,23 @@ function breathTone(name){
       o.connect(g);g.connect(A.guideBus);o.start(when);o.stop(when+1.7);
     });
   });
+}
+// Your heartbeat in the sound: a soft, low "lub-dub" on every detected beat (felt more than heard).
+function heartThump(){
+  if(!A||!cfg.heartSound||paused)return;
+  const c=A.ctx,t=c.currentTime+0.01;
+  [[0,1],[0.2,0.55]].forEach(([dt,a])=>{
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';
+    o.frequency.setValueAtTime(82,t+dt);o.frequency.exponentialRampToValueAtTime(44,t+dt+0.16);
+    g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(0.42*a,t+dt+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.32);
+    o.connect(g);g.connect(A.heartBus);o.start(t+dt);o.stop(t+dt+0.35);
+  });
+}
+// Entering the zone: a bright, quiet bell an octave up.
+function zoneChime(){
+  if(!A)return;const c=A.ctx;
+  bell(c,A.bellBus,A.bellRoot*2,c.currentTime+0.05,0.22);
+  bell(c,A.bellBus,A.bellRoot*3,c.currentTime+0.5,0.12);
 }
 let lastCueKey=null;
 function breathCue(br){
@@ -869,6 +952,13 @@ function buildAudio(){
     [-0.12,0.12].forEach(det=>{const o=start(osc(root*h+det*(i+1)));const g=gain(v*0.6);o.connect(g);g.connect(dlp);});
   });
   // Breath pad: an open fifth that swells as you inhale.
+  // Coherence bloom: upper harmonics of the drone that open as heart coherence rises (audible biofeedback).
+  out.bloom=gain(0);out.bloom.connect(droneBus);
+  [[root*5,0.022],[root*6,0.02],[root*8,0.015],[root*10,0.011],[root*12,0.008]].forEach(([f,v],i)=>{
+    const o=start(osc(f));const g=gain(v);o.connect(g);g.connect(out.bloom);
+    const lfo=start(osc(0.07+i*0.013)),lg=gain(0.6+i*0.3);lfo.connect(lg);lg.connect(o.frequency); // slow shimmer
+  });
+  out.heartBus=gain(1);out.heartBus.connect(guideBus);
   out.pad=gain(0);out.pad.connect(droneBus);
   [[root*4,0.035],[root*6,0.022],[root*8,0.012]].forEach(([f,v])=>{const o=start(osc(f,'triangle'));const g=gain(v);o.connect(g);g.connect(out.pad);});
 
@@ -913,6 +1003,7 @@ async function startSession(){
   sessionDur=DURS[cfg.dur]*60;
   sessionControl=!!cfg.blind&&cfg.mode==='binaural'&&Math.random()<0.5; // coin flip, revealed only at the end
   lastCueKey=null;heart.hrLog=[];heart.cohLog=[];
+  Object.assign(heart,{zoneTime:0,cohSeries:[],syncLog:[],lastSeriesEl:-99,lastChime:-999,saidZone:false});proofOpen=false;
   sessionIntention=$('intText').value.trim()||(pickedIntention>=0?INTENTIONS[pickedIntention]:'');
   A=buildAudio();
   try{await A.ctx.resume()}catch(e){}
@@ -950,6 +1041,10 @@ function audioTick(){
   if(cueKey!==lastCueKey){if(lastCueKey!==null||el<0.5)breathCue(curBreath);lastCueKey=cueKey;}
   const t=A.ctx.currentTime,lv=curBreath.level;
   A.pad.gain.setTargetAtTime(0.25+lv*0.75,t,0.25);
+  const bloomT=heart.state==='ok'&&heart.coh?Math.pow(cohNorm(heart.coh.ratio),1.4):0;
+  A.bloom.gain.setTargetAtTime(bloomT,t,2.5);
+  heart.elOffset=performance.now()/1000-el;
+  if(heart.zone==='high')heart.zoneTime+=Math.max(0,el-lastEl);
   if(A.nlp&&cfg.noise==='ocean'){A.nlp.frequency.setTargetAtTime(260+lv*1300,t,0.35);A.ngain.gain.setTargetAtTime(0.3+lv*0.55,t,0.35);}
   bandTime[bandIndex(curBeat)]+=Math.max(0,el-lastEl);lastEl=el;
   updateSessionText(el);
@@ -975,6 +1070,17 @@ function updateSessionText(el){
     ph.style.color=br.name==='inhale'?'rgba(150,235,255,.55)':br.name==='exhale'?'rgba(245,223,160,.5)':'rgba(190,170,255,.45)';
   }
   $('timer').textContent=fmt(sessionDur-el);
+  // Heart zone readout
+  const bz=$('bZone'),hasHeart=heart.state!=='off';
+  $('proofBtn').classList.toggle('hidden',!hasHeart);
+  if(!hasHeart){bz.textContent='';bz.className='bz';}
+  else{
+    const z=heart.zone,c=heart.coh;
+    const title={high:'In the zone',medium:'Getting there',low:'Settle into the breath',none:'Heart sensor'}[z];
+    const detail=z==='none'?heartLine():`coherence ${c.ratio.toFixed(1)} · ${Math.round(heart.bpm)} bpm${heart.zoneTime>=1?` · ${fmt(heart.zoneTime)} in the zone`:''}`;
+    bz.className='bz '+z;bz.innerHTML='';bz.appendChild(document.createTextNode(title));
+    const sm=document.createElement('small');sm.textContent=detail;bz.appendChild(sm);
+  }
 }
 
 function togglePause(){
@@ -1008,7 +1114,9 @@ function completeSession(){
   currentEntry={ts:Date.now(),journey:j.label,planned:sessionDur,actual:Math.round(el),breath:BREATHS[cfg.breath].label,mode:cfg.mode,
     cycles:curBreath.cycles||0,pre:preCalm||null,post:null,bands:bandTime.map(x=>Math.round(x)),
     blind,control:blind?sessionControl:false,intention:sessionIntention||null,note:null,
-    hr:hrAvg?Math.round(hrAvg):null,coh:cohAvg!=null?+cohAvg.toFixed(2):null,rmssd:rm?Math.round(rm):null};
+    hr:hrAvg?Math.round(hrAvg):null,coh:cohAvg!=null?+cohAvg.toFixed(2):null,rmssd:rm?Math.round(rm):null,
+    zoneTime:heart.cohSeries.length?Math.round(heart.zoneTime):null,sync:heart.syncLog.length?+avg(heart.syncLog).toFixed(2):null,
+    cohSeries:heart.cohSeries.length?heart.cohSeries.filter((_,i)=>i%2===0):null}; // every ~10 s keeps the journal small
   if(el>=30){const J=store.get('spheres.journal',[]);J.push(currentEntry);store.set('spheres.journal',J.slice(-500));}
   else currentEntry=null;
   if(heart.state!=='off')heartDisconnect(); // turn the camera (and flash) off
@@ -1027,6 +1135,16 @@ function completeSession(){
   $('compStat').innerHTML=`${fmt(el)} · ${curBreath.cycles||0} breath cycles<br>${j.label} · ${BREATHS[cfg.breath].label} breath · ${MODES.find(m=>m.id===cfg.mode).label}${heartTxt}`;
   $('compBands').innerHTML=bandTime.map((s,i)=>s>=5?`<span style="color:${BANDS[i].hex}">${BANDS[i].name} ${fmt(s)}</span>`:'').join('');
   $('compDelta').textContent=el<30?'Sessions under 30 seconds are not saved to the journal.':'';
+  // Proof of the session: coherence over time, time in the zone, breath–heart sync.
+  const series=heart.cohSeries.slice(),hasProof=series.length>=3;
+  $('proofChart').classList.toggle('hidden',!hasProof);$('proofSum').classList.toggle('hidden',!hasProof);
+  if(hasProof){
+    const zt=heart.zoneTime,syncAvg=heart.syncLog.length?avg(heart.syncLog):null,peak=Math.max(...series.map(s=>s[1]));
+    $('proofSum').innerHTML=`In the zone <b>${fmt(zt)}</b> (${Math.round(zt/Math.max(el,1)*100)}% of the session) · peak coherence <b>${peak.toFixed(1)}</b>`+
+      (syncAvg!=null?` · breath–heart sync <b>${syncAvg.toFixed(2)}</b>`:'')+
+      `<br><span style="color:var(--txt3)">Shaded bands: low · medium · in the zone (3+). Higher and steadier means your heart was resonating with your breath.</span>`;
+    requestAnimationFrame(()=>drawCohSeries($('proofChart'),series,Math.max(el,series[series.length-1][0])));
+  }
   $('reveal').textContent=blind?'Blind test · rate your calm to reveal this session':'';
   // In a blind test the answer is shown only after rating, so it cannot colour the rating.
   const reveal=()=>{if(!blind)return;$('reveal').textContent=sessionControl?'Blind test · this was a control: no beat was playing':'Blind test · the beat was real this session';};
@@ -1111,6 +1229,7 @@ function buildSetup(){
   buildPills('guideRow',GUIDES,Math.max(0,GUIDES.findIndex(g=>g.id===cfg.guide)),i=>{cfg.guide=GUIDES[i].id;saveCfg();if(cfg.guide==='voice')pickVoice();});
   buildPills('blindRow',BLINDS,cfg.blind?1:0,i=>{cfg.blind=BLINDS[i].id;saveCfg();renderJourneyInfo()});
   $('heartBtn').onclick=heartToggle;updateHeartUI();
+  buildPills('heartSoundRow',[{label:'On',sub:'soft pulse with each beat'},{label:'Off'}],cfg.heartSound?0:1,i=>{cfg.heartSound=i===0;saveCfg()});
   buildPills('intRow',INTENTIONS.map(l=>({label:l})),-1,i=>{pickedIntention=pickedIntention===i?-1:i;selectPills('intRow',pickedIntention);if(pickedIntention>=0)$('intText').value='';});
   $('intText').oninput=()=>{if($('intText').value.trim()){pickedIntention=-1;selectPills('intRow',-1);}};
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{voiceCache=null};
@@ -1123,6 +1242,7 @@ function buildSetup(){
   $('fsGate').onclick=toggleFS;$('fsBtn').onclick=toggleFS;updateFSButtons();$('endBtn').onclick=completeSession;$('pauseBtn').onclick=togglePause;
   $('againBtn').onclick=returnToSetup;
   $('mixBtn').onclick=()=>{$('mixer').classList.toggle('open');$('mixBtn').classList.toggle('on')};
+  $('proofBtn').onclick=()=>{proofOpen=!proofOpen;$('proofBtn').classList.toggle('on',proofOpen);poke();};
   $('zenBtn').onclick=()=>document.body.classList.add('zen');
   $('hpCheck').onclick=headphoneCheck;
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='journal')renderJournal();$(b.dataset.open).classList.add('open')});
@@ -1204,7 +1324,7 @@ function renderJournal(){
   const rows=Object.entries(by).map(([k,v])=>`<tr><td>${k}</td><td>${v.length}</td><td style="color:${v.reduce((a,b)=>a+b,0)/v.length>0?'#7BDCB5':'#B8B4AF'}">${(v.reduce((a,b)=>a+b,0)/v.length>=0?'+':'')}${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)}</td></tr>`).join('');
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sub=e=>(e.intention||e.note)?`<tr><td></td><td colspan="4" style="font-family:Fraunces,serif;font-style:italic;color:var(--txt3);padding-top:0">${e.intention?'Intention: '+esc(e.intention):''}${e.intention&&e.note?' · ':''}${e.note?'“'+esc(e.note)+'”':''}</td></tr>`:'';
-  const recent=s.J.slice(-12).reverse().map(e=>`<tr><td>${new Date(e.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${new Date(e.ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td>${e.journey}${e.blind?(e.control?' <span class="muted">· control</span>':' <span class="muted">· beat</span>'):''}</td><td>${fmt(e.actual)}</td><td>${e.pre??'–'} → ${e.post??'–'}</td><td>${e.hr?e.hr+' bpm':'–'}${e.coh!=null?' · '+e.coh.toFixed(1):''}</td></tr>`+sub(e)).join('');
+  const recent=s.J.slice(-12).reverse().map(e=>`<tr><td>${new Date(e.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${new Date(e.ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td>${e.journey}${e.blind?(e.control?' <span class="muted">· control</span>':' <span class="muted">· beat</span>'):''}</td><td>${fmt(e.actual)}</td><td>${e.pre??'–'} → ${e.post??'–'}</td><td>${e.hr?e.hr+' bpm':'–'}${e.coh!=null?' · '+e.coh.toFixed(1):''}${e.zoneTime?' · zone '+fmt(e.zoneTime):''}</td></tr>`+sub(e)).join('');
   // Blind test: calm change (and coherence) on real-beat vs control sessions.
   const stat=v=>{const n=v.length,m=n?v.reduce((a,b)=>a+b,0)/n:0,sd=n>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1)):0;return{n,m,se:n?sd/Math.sqrt(n):0}};
   const bl=s.J.filter(e=>e.blind&&e.pre&&e.post);
@@ -1242,10 +1362,82 @@ function renderJournal(){
 let hud,hctx;
 function sizeHUD(){hud=$('hud');hctx=hud.getContext('2d');hud.width=innerWidth*DPR;hud.height=innerHeight*DPR;hud.style.width=innerWidth+'px';hud.style.height=innerHeight+'px';}
 let hudAlpha=0;
+// ─── PROOF: is the heart resonating with the breath? ─────────────
+let proofOpen=false;
+// Coherence across a whole session, on a log-ish scale with the three zones shaded.
+function drawCohSeries(cv,series,dur){
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  cv.width=w*DPR;cv.height=h*DPR;const c=cv.getContext('2d');c.scale(DPR,DPR);
+  const top=Math.min(12,Math.max(8,...series.map(s=>s[1]))),Y=v=>h-12-Math.log(1+Math.min(v,top))/Math.log(1+top)*(h-20);
+  [[0,1,'rgba(184,180,175,.05)','LOW'],[1,3,'rgba(240,138,154,.07)','MEDIUM'],[3,top,'rgba(232,201,136,.10)','IN THE ZONE']].forEach(([a,b,col,lab])=>{
+    c.fillStyle=col;c.fillRect(0,Y(b),w,Y(a)-Y(b));c.fillStyle='rgba(184,180,175,.4)';c.font='8px DM Mono, monospace';c.fillText(lab,4,Y(b)+10);
+  });
+  const g=c.createLinearGradient(0,h,0,0);g.addColorStop(0,'#F08A9A');g.addColorStop(1,'#E8C988');
+  c.strokeStyle=g;c.lineWidth=1.8;c.beginPath();
+  series.forEach(([e,v],i)=>{const px=e/dur*w,py=Y(v);i?c.lineTo(px,py):c.moveTo(px,py);});c.stroke();
+  c.fillStyle='rgba(184,180,175,.45)';c.fillText('0:00',2,h-1);c.fillText(fmt(dur),w-30,h-1);
+}
+function drawProof(c,W,H,yB,narrow){
+  const pw=Math.min(640,W-32),ph=narrow?300:212,x=(W-pw)/2,top=yB-ph-(narrow?4:46);
+  c.globalAlpha=hudAlpha;
+  c.fillStyle='rgba(4,4,12,.78)';c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=0.5;
+  c.beginPath();if(c.roundRect)c.roundRect(x,top,pw,ph,12);else c.rect(x,top,pw,ph);c.fill();c.stroke();
+  const pad=16,ix=x+pad,iw=pw-pad*2;
+  c.font='9px DM Mono, monospace';c.fillStyle='rgba(232,201,136,.85)';
+  c.fillText('PROOF · IS YOUR HEART RESONATING WITH YOUR BREATH?',ix,top+20);
+  const b=heart.dsp.ibis,coh=heart.coh,bh=breathHz();
+  if(b.length<15||heart.elOffset==null){
+    c.fillStyle='rgba(184,180,175,.6)';c.font='italic 13px Fraunces, serif';
+    c.fillText('Collecting your heart rhythm… this needs 30–60 seconds of steady pulse.',ix,top+56);
+    c.globalAlpha=1;return;
+  }
+  // Left (or top on phones): heart rate vs the breath guide, last 60 s
+  const lw=narrow?iw:iw*0.58,lh=narrow?92:104,ly=top+44;
+  const t1=b[b.length-1].t,t0=t1-60,pts=b.filter(p=>p.t>=t0).map(p=>({t:p.t-p.ibi/2000,hr:60000/p.ibi}));
+  c.fillStyle='rgba(184,180,175,.5)';c.font='8px DM Mono, monospace';
+  c.fillText('HEART RATE',ix,ly-6);c.fillStyle='rgba(232,201,136,.7)';c.fillText('· BREATH GUIDE · LAST 60 s',ix+62,ly-6);
+  if(bh){
+    c.strokeStyle='rgba(232,201,136,.55)';c.lineWidth=1.2;c.beginPath();
+    for(let i=0;i<=160;i++){const tt=t0+i/160*60,v=breathAt(tt-heart.elOffset).level,px=ix+i/160*lw,py=ly+lh-v*lh;i?c.lineTo(px,py):c.moveTo(px,py);}
+    c.stroke();
+  }
+  if(pts.length>2){
+    let lo=Math.min(...pts.map(p=>p.hr)),hi=Math.max(...pts.map(p=>p.hr));const pd=Math.max(1.5,(hi-lo)*0.1);lo-=pd;hi+=pd;
+    c.strokeStyle='#F08A9A';c.lineWidth=1.6;c.beginPath();
+    pts.forEach((p,i)=>{const px=ix+(p.t-t0)/60*lw,py=ly+lh-(p.hr-lo)/(hi-lo)*lh;i?c.lineTo(px,py):c.moveTo(px,py);});
+    c.stroke();
+    c.fillStyle='rgba(240,138,154,.6)';c.fillText(Math.round(hi)+' bpm',ix+lw-40,ly+9);c.fillText(Math.round(lo),ix+lw-16,ly+lh-2);
+  }
+  // Right (or below): the heart-rhythm spectrum, with your breathing pace marked
+  const sx=narrow?ix:ix+lw+22,sw=narrow?iw:iw-lw-22,sy=narrow?ly+lh+30:ly,sh=narrow?60:lh;
+  c.fillStyle='rgba(184,180,175,.5)';c.fillText('HEART RHYTHM SPECTRUM · BREATHS / MIN',sx,sy-6);
+  if(coh){
+    const kMax=Math.floor(0.4/coh.df),Pm=Math.max(...coh.P.slice(1,kMax+1))||1,bw=sw/kMax;
+    const onPace=bh&&Math.abs(coh.peakHz-bh)<=0.025;
+    for(let k=1;k<=kMax;k++){
+      const h=coh.P[k]/Pm*sh,isPeak=Math.abs(k-coh.kp)<=1;
+      c.fillStyle=isPeak?(onPace?'rgba(232,201,136,.95)':'rgba(240,138,154,.9)'):'rgba(184,180,175,.28)';
+      c.fillRect(sx+(k-1)*bw+1,sy+sh-h,Math.max(1,bw-2),h);
+    }
+    if(bh){const mx=sx+(bh/coh.df-1+0.5)*bw;c.strokeStyle='rgba(232,201,136,.8)';c.setLineDash([3,3]);c.beginPath();c.moveTo(mx,sy);c.lineTo(mx,sy+sh);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(232,201,136,.8)';c.fillText('your breath',Math.min(mx+4,sx+sw-58),sy+9);}
+    c.fillStyle='rgba(184,180,175,.45)';[3,6,12,18].forEach(bpm=>{const px=sx+(bpm/60/coh.df-0.5)*bw;if(px<sx+sw)c.fillText(bpm,px-3,sy+sh+11);});
+  }else{c.fillStyle='rgba(184,180,175,.5)';c.font='italic 12px Fraunces, serif';c.fillText('Spectrum appears after ~30 s',sx,sy+30);}
+  // Verdict
+  const vy=top+ph-16;c.font='italic 13px Fraunces, serif';
+  const s=heart.sync,z=heart.zone;let msg;
+  if(!coh)msg='Keep breathing with the guide; the analysis builds over the first minute.';
+  else if(z==='high')msg=`In the zone: your heart rhythm peaks at ${(coh.peakHz*60).toFixed(1)}/min, matching your breath${s?` (sync ${s.r.toFixed(2)})`:''}.`;
+  else if(bh&&Math.abs(coh.peakHz-bh)>0.025)msg=`Your heart rhythm peaks at ${(coh.peakHz*60).toFixed(1)}/min, but you are guided at ${(bh*60).toFixed(1)}/min. Follow the guide closely.`;
+  else msg=`Coherence ${coh.ratio.toFixed(1)}${s?` · sync ${s.r.toFixed(2)}`:''}. Breathe smoothly and fully; the pink line should rise and fall with the gold.`;
+  c.fillStyle=z==='high'?'rgba(232,201,136,.95)':'rgba(237,233,224,.75)';c.fillText(msg,ix,vy,iw);
+  c.globalAlpha=1;
+}
+
 function drawHUD(dt){
   const c=hctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,hud.width,hud.height);
   const body=document.body.classList;
-  const target=sessionActive&&!body.contains('zen')?(body.contains('idle')?0.0:1):0;
+  const target=sessionActive&&!body.contains('zen')?(body.contains('idle')&&!proofOpen?0.0:1):0;
   hudAlpha=lerp(hudAlpha,target,1-Math.exp(-dt*2.5));
   const ringA=sessionActive&&!body.contains('zen')?1:0;
   c.scale(DPR,DPR);
@@ -1270,6 +1462,7 @@ function drawHUD(dt){
   const narrow=W<620;
   const pw=narrow?W-32:Math.min(260,W*0.42),x=Math.max(16,W*0.022),yB=H-Math.max(16,H*0.03)-(narrow?50:0);
   const el=elapsed(),prog=el/sessionDur;
+  if(proofOpen&&heart.state!=='off'){drawProof(c,W,H,yB,narrow);c.globalAlpha=1;return;}
   c.globalAlpha=hudAlpha;
   c.font='8px DM Mono, monospace';c.fillStyle='rgba(184,180,175,.45)';
   c.fillText('JOURNEY · '+fmt(el)+' / '+fmt(sessionDur),x,yB-120);
@@ -1329,7 +1522,7 @@ function setRenderScale(s){
   const w=innerWidth*pr,h=innerHeight*pr;
   rtFull.setSize(w,h);rtBright.setSize(w>>2,h>>2);rtBlurH.setSize(w>>2,h>>2);rtBlurV.setSize(w>>3,h>>3);rtBloomWide.setSize(w>>3,h>>3);
 }
-let kS=10,heartGlowS=0,warpS=1;
+let kS=10,heartGlowS=0,warpS=1,zoneGlowS=0;
 let lastNow=performance.now(),tG=0,vPhase=0,scaleS=1,glowS=0.6,weights=bandWeights(10),bandCol=[0.3,0.8,0.8];
 function frame(now){
   const dt=Math.min(0.1,(now-lastNow)/1000);lastNow=now;tG+=dt;
@@ -1356,6 +1549,7 @@ function frame(now){
   heartGlowS=lerp(heartGlowS,heart.pulse,1-Math.exp(-dt*7));
   const warpT=heart.state==='ok'&&heart.coh?lerp(1.6,0.25,cohNorm(heart.coh.ratio)):1;
   warpS=lerp(warpS,warpT,1-Math.exp(-dt*0.3));
+  zoneGlowS=lerp(zoneGlowS,sessionActive&&heart.zone==='high'?1:0,1-Math.exp(-dt*0.6)); // in the zone: the sphere warms to gold
   if(!sessionActive&&heart.state!=='off'){const cv=$('heartWave');if(cv.clientWidth){
     if(cv.width!==cv.clientWidth*DPR){cv.width=cv.clientWidth*DPR;cv.height=cv.clientHeight*DPR;}
     const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
@@ -1363,16 +1557,21 @@ function frame(now){
 
   const u=ptsMat.uniforms;
   u.uWarp.value=warpS;
-  u.uScale.value=scaleS;u.uGlow.value=0.45+glowS*0.45+heartGlowS*0.07;u.uPhase.value=vPhase;u.uK.value=kS;u.uTime.value=tG;u.uBreath.value=level;
+  u.uScale.value=scaleS;u.uGlow.value=0.45+glowS*0.45+heartGlowS*0.07+zoneGlowS*0.12;u.uPhase.value=vPhase;u.uK.value=kS;u.uTime.value=tG;u.uBreath.value=level;
   u.uW.value.set(weights[0],weights[1],weights[2],weights[3]);u.uWG.value=weights[4];
-  u.uBand.value.set(bandCol[0],bandCol[1],bandCol[2]);
+  const zg=zoneGlowS*0.45,GOLD=[0.98,0.80,0.48];
+  u.uBand.value.set(lerp(bandCol[0],GOLD[0],zg),lerp(bandCol[1],GOLD[1],zg),lerp(bandCol[2],GOLD[2],zg));
 
   const rs=reduceMotion?0.3:1;
   pts.rotation.y+=dt*(sessionActive?0.022:0.045)*rs;
   pts.rotation.x=Math.sin(tG*0.05)*0.06*rs;
   stars.rotation.y+=dt*0.004*rs;
-  const fit=Math.max(1,1/(cam.aspect*0.95)); // portrait screens: pull back so the sphere fits the width
+  // Portrait screens: pull back so the sphere fits the width. Guard against a zero-size
+  // viewport (page loaded hidden or mid-rotation), which would otherwise poison the camera with NaN.
+  if(innerWidth>0&&innerHeight>0&&Math.abs(cam.aspect-innerWidth/innerHeight)>1e-3){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+  const asp=cam.aspect,fit=isFinite(asp)&&asp>0?Math.max(1,1/(asp*0.95)):1;
   const camZ=(sessionActive?lerp(360,320,level):430)*fit;
+  if(!isFinite(cam.position.z))cam.position.z=camZ;
   cam.position.z=lerp(cam.position.z,camZ,1-Math.exp(-dt*0.5));
   cam.position.x=Math.sin(tG*0.05)*8*rs;cam.position.y=Math.sin(tG*0.037)*5*rs;cam.lookAt(0,0,0);
 
@@ -1385,7 +1584,7 @@ function frame(now){
 let idleT=null;
 function poke(){
   document.body.classList.remove('idle');clearTimeout(idleT);
-  idleT=setTimeout(()=>{if(sessionActive&&!$('mixer').classList.contains('open'))document.body.classList.add('idle')},4500);
+  idleT=setTimeout(()=>{if(sessionActive&&!$('mixer').classList.contains('open')&&!proofOpen)document.body.classList.add('idle')},4500);
 }
 ['mousemove','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,()=>{poke();if(document.body.classList.contains('zen')&&ev!=='mousemove')document.body.classList.remove('zen')},{passive:true}));
 addEventListener('keydown',e=>{
@@ -1394,6 +1593,7 @@ addEventListener('keydown',e=>{
   if(document.querySelector('.panel.open')){if(e.key==='Escape')document.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));return;}
   if(e.key===' '){e.preventDefault();if(sessionActive)togglePause();else if(!$('complete').classList.contains('show')){enterFS();startSession();}}
   else if(e.key==='f'||e.key==='F')toggleFS();
+  else if((e.key==='p'||e.key==='P')&&sessionActive&&heart.state!=='off')$('proofBtn').click();
   else if(e.key==='Escape'&&sessionActive)completeSession();
   else if((e.key==='h'||e.key==='H')&&sessionActive)document.body.classList.toggle('zen');
   else if((e.key==='m'||e.key==='M')&&sessionActive)$('mixBtn').click();
