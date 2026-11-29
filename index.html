@@ -239,14 +239,12 @@ body.details #badge .bs,body.details #badge .bc{display:block}
   <h1>SPHERES</h1>
   <div class="sub">Meditate</div>
   <div id="intro">
-    <p class="lead">Put on headphones, follow the breath, and let your body settle.</p>
-    <p>Binaural beats set a slow rhythm in your ears. The sphere paces your breathing to about six breaths a minute, the pace at which your heartbeat starts to rise and fall with each breath. Rest a fingertip on your phone's camera and SPHERES shows you, live, when breath and heart are in sync.</p>
+    <p class="lead">Binaural beats and slow breathing that bring your heart into rhythm.</p>
     <div class="steps"><span>Listen</span><span>Breathe</span><span>Sync</span></div>
   </div>
   <div id="quick">
     <button id="quickBtn">QUICK START</button>
     <div id="quickSub"></div>
-    <div id="quickOr">or shape your own session below</div>
   </div>
   <div id="setup">
     <div class="setup-section">
@@ -262,9 +260,7 @@ body.details #badge .bs,body.details #badge .bc{display:block}
     <div class="setup-section"><div class="setup-label">Heart sensor <span class="opt">optional · real biofeedback</span></div>
       <div class="heart-row"><button class="pill" id="heartBtn">Connect heart sensor</button><span id="heartStatus"></span></div>
       <canvas class="hwave hidden" id="heartWave"></canvas>
-      <div class="hint" id="heartHint">Your phone's camera reads your pulse through a fingertip, the way pulse-oximeter apps do. The sound and the sphere then respond to your real heart rhythm, and SPHERES tells you when you reach the zone. Video never leaves this device and is never stored.</div>
-      <div class="setup-label" style="margin-top:12px">Hear my heartbeat</div>
-      <div class="pill-row" id="heartSoundRow"></div>
+      <div class="hint" id="heartHint">Fingertip on the camera. Nothing leaves your device.</div>
     </div>
     <details id="more">
       <summary><span class="more-title">More options</span><span id="moreSum"></span></summary>
@@ -272,6 +268,7 @@ body.details #badge .bs,body.details #badge .bc{display:block}
       <div class="setup-section"><div class="setup-label">Delivery</div><div class="pill-row" id="modeRow"></div></div>
       <div class="setup-section"><div class="setup-label">Texture</div><div class="pill-row" id="noiseRow"></div></div>
       <div class="setup-section"><div class="setup-label">Guidance <span class="opt">so you can practise with eyes closed</span></div><div class="pill-row" id="guideRow"></div></div>
+      <div class="setup-section"><div class="setup-label">Hear my heartbeat <span class="opt">with the heart sensor</span></div><div class="pill-row" id="heartSoundRow"></div></div>
       <div class="setup-section"><div class="setup-label">Intention <span class="opt">optional · what is this session for?</span></div>
         <div class="pill-row" id="intRow"></div>
         <input class="itext" id="intText" maxlength="80" placeholder="or write your own…" aria-label="Your own intention">
@@ -432,22 +429,22 @@ function bandWeights(f){
 // ─── JOURNEYS (beat schedule as [progress, Hz] keyframes) ────────
 const JOURNEYS=[
   {label:'Settle',sub:'Alpha · 10 Hz',keys:[[0,12],[0.22,10],[1,10]],carrier:220,mode:'binaural',
-   desc:`Eases from low beta into steady alpha, the rhythm that dominates relaxed, eyes-closed rest. A good everyday reset.`,
+   desc:`An everyday reset into relaxed, eyes-closed calm.`,
    ev:['Moderate',`Binaural beats show a medium effect on self-reported anxiety across trials (g≈0.45). Direct EEG entrainment is inconsistent.`]},
   {label:'Deep Meditation',sub:'Alpha → Theta 6 Hz',keys:[[0,10],[0.3,6],[0.88,6],[1,10]],carrier:200,mode:'binaural',
-   desc:`Descends from alpha into theta, the band linked with absorbed, inward attention in experienced meditators (frontal-midline theta), then returns you to alpha before the bell.`,
+   desc:`Down into deep, inward stillness, and gently back.`,
    ev:['Preliminary',`Theta beats are widely used for meditation, but trials are small and EEG results mixed. Longer sessions tend to show larger effects.`]},
   {label:'Sleep Descent',sub:'Theta → Delta 2 Hz',keys:[[0,8],[0.35,4.5],[0.8,2],[1,2]],carrier:180,mode:'binaural',end:'fade',
-   desc:`Walks the beat down through theta into delta, the slow rhythm of deep sleep. No closing bell: the sound simply dissolves.`,
+   desc:`Slows toward sleep. No bell; the sound simply fades.`,
    ev:['Preliminary',`Some small studies report better sleep quality. Sound cannot force delta waves; it sets conditions. Use lying down.`]},
   {label:'Focus',sub:'Beta 14 → 16 Hz',keys:[[0,10],[0.15,14],[1,16]],carrier:240,mode:'binaural',
-   desc:`Lifts from alpha into low beta (the sensorimotor rhythm range) for alert, steady attention. Works best listened to before a task.`,
+   desc:`Alert, steady attention. Best before a task.`,
    ev:['Mixed',`Meta-analyses find modest attention effects, strongest when listening precedes the task. Beta-for-memory results conflict.`]},
   {label:'Gamma 40',sub:'40 Hz · isochronic',keys:[[0,40],[1,40]],carrier:400,mode:'isochronic',
-   desc:`40 Hz drives the auditory steady-state response, the brain's most reliable rhythmic response to sound. Delivered as pulses, because binaural beats are perceived only weakly above ~30 Hz.`,
+   desc:`A crisp 40 Hz pulse. Works through speakers.`,
    ev:['Established response',`The 40 Hz steady-state response is robust. Claimed cognitive benefits of 40 Hz stimulation remain under active study.`]},
   {label:'Custom',sub:'Any rate · 1–45 Hz',keys:null,carrier:220,mode:'binaural',
-   desc:`Hold a single beat of your choosing for the whole session.`,
+   desc:`Pick any beat and hold it.`,
    ev:['Your experiment',`Use the Journal's before/after calm ratings to see what works for you.`]},
 ];
 const DURS=[5,10,15,20,30,45,60];
@@ -1247,7 +1244,7 @@ function renderJourneyInfo(){
   const j=JOURNEYS[cfg.journey],keys=journeyKeys(j);
   const b=BANDS[bandIndex(keys[0][1])];
   document.documentElement.style.setProperty('--band',b.hex);
-  $('jInfo').innerHTML=`<div class="jd">${j.desc}</div><canvas class="jcurve" id="jCurve"></canvas><div class="je"><b>${j.ev[0]}</b>${j.ev[1]}</div>`;
+  $('jInfo').innerHTML=`<div class="jd">${j.desc}</div><canvas class="jcurve" id="jCurve"></canvas>`; // evidence notes live in The science panel
   $('customRow').classList.toggle('hidden',!!j.keys);
   $('customVal').textContent=cfg.customHz+' Hz · '+BANDS[bandIndex(cfg.customHz)].name;
   requestAnimationFrame(()=>drawCurve($('jCurve'),keys,null));
